@@ -11,7 +11,8 @@ body {
   line-height: 1.6;
 }
 
-h1, h2, h3 { font-family: var(--font-heading); line-height: 1.15; }
+h1, h2, h3 { font-family: var(--font-heading); font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; }
+strong, b { font-weight: 700; }
 h1 { font-size: var(--text-xl); margin: 0 0 var(--space-m); }
 h2 { font-size: var(--text-l); }
 
