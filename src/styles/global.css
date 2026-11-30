@@ -7,16 +7,31 @@ body {
   background: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-body);
+  font-weight: var(--weight-body);
   font-size: var(--text-m);
   line-height: 1.6;
 }
 
-h1, h2, h3 { font-family: var(--font-heading); font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; }
-strong, b { font-weight: 700; }
+/* Headlines are the only heavy text. */
+h1, h2, h3 {
+  font-family: var(--font-heading);
+  font-weight: var(--weight-heading);
+  color: var(--color-heading);
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+strong, b { font-weight: var(--weight-strong); }
 h1 { font-size: var(--text-xl); margin: 0 0 var(--space-m); }
 h2 { font-size: var(--text-l); }
 
-a { color: var(--color-accent); }
+/* Links are always underlined, so they never rely on colour alone. */
+a {
+  color: var(--color-link);
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.2em;
+}
+a:hover { text-decoration-thickness: 0.16em; }
 img { max-width: 100%; height: auto; display: block; }
 
 .container {
@@ -33,4 +48,4 @@ img { max-width: 100%; height: auto; display: block; }
   grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
 }
 
-:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; border-radius: 2px; }

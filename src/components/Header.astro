@@ -9,18 +9,50 @@ const links = [
 ---
 
 <header class="container bar">
-  <a href="/" class="name">Your Name</a>
-  <nav aria-label="Main">
-    <ul>
-      {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
-    </ul>
-  </nav>
+  <a href="/" class="name">Laura Okas</a>
+  <div class="right">
+    <nav aria-label="Main">
+      <ul>
+        {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+    <!-- Light or dark. Starts from the device setting; this button overrides it. -->
+    <button type="button" id="theme-toggle" class="theme-toggle" aria-pressed="false">Dark mode</button>
+  </div>
 </header>
 
 <style>
-  .bar { display: flex; justify-content: space-between; align-items: center; padding-block: var(--space-m); }
-  .name { font-weight: 700; color: var(--color-text); text-decoration: none; }
-  ul { display: flex; gap: var(--space-l); list-style: none; margin: 0; padding: 0; }
-  nav a { color: var(--color-text); text-decoration: none; }
-  nav a:hover { color: var(--color-accent); }
+  .bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-s) var(--space-l); padding-block: var(--space-m); }
+  .name { font-weight: var(--weight-strong); color: var(--color-text); text-decoration: none; }
+  .right { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-s) var(--space-l); }
+  ul { display: flex; flex-wrap: wrap; gap: var(--space-s) var(--space-l); list-style: none; margin: 0; padding: 0; }
+  nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-text); text-decoration: none; }
+  nav a:hover { text-decoration: underline; text-decoration-thickness: 0.16em; text-underline-offset: 0.2em; }
+  .theme-toggle {
+    min-height: 44px; padding: 0 var(--space-m);
+    border: 2px solid var(--color-text); border-radius: 999px;
+    background: transparent; color: var(--color-text);
+    font: inherit; font-size: var(--text-s); font-weight: 600; cursor: pointer;
+  }
+  .theme-toggle:hover,
+  .theme-toggle[aria-pressed="true"] { background: var(--color-text); color: var(--color-bg); }
 </style>
+
+<script>
+  const root = document.documentElement;
+  const button = document.getElementById('theme-toggle');
+  const media = window.matchMedia('(prefers-color-scheme: dark)');
+
+  // The mode in effect: the visitor's choice if they made one, otherwise the device setting.
+  const effective = () => root.getAttribute('data-mode') ?? (media.matches ? 'dark' : 'light');
+  const sync = () => button?.setAttribute('aria-pressed', String(effective() === 'dark'));
+
+  button?.addEventListener('click', () => {
+    const next = effective() === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-mode', next);
+    try { localStorage.setItem('mode', next); } catch (e) {}
+    sync();
+  });
+  media.addEventListener('change', sync);
+  sync();
+</script>

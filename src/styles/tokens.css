@@ -1,25 +1,48 @@
 /* DESIGN TOKENS — the one place that controls how the site looks.
-   These are neutral PLACEHOLDERS. Once we choose your palette and fonts
-   in Figma, we change the values here and the whole site updates. */
+
+   Colour system: neutrals + ONE accent at a time.
+   - ACCENT is lime or yellow. A small script in BaseLayout.astro picks one per
+     visit and stores it for the browser session (data-accent on <html>).
+     Without JavaScript the site uses yellow.
+   - MODE (light / dark) follows the visitor's device setting. The menu switch
+     overrides it and remembers the choice (data-mode on <html>).
+   - Lime and yellow are too pale to be text on a light page (about 1.2:1), so on
+     light pages they are FILLS only (backgrounds, highlights) with dark text on
+     top. On dark pages they are used as text colour too (13:1 or better).
+   - Contrast ratios below were measured with the WCAG 2.2 formula, and the
+     accent/background pairs were also run through a colour-blindness simulation. */
+
 :root {
-  /* colour — contrast values are measured against --color-bg (WCAG 2.2) */
-  --color-bg: #f7f5ff;          /* page background */
-  --color-surface: #ffffff;     /* cards, panels */
-  --color-text: #17153a;        /* body text: 16.2:1 */
-  --color-text-muted: #55527a;  /* secondary text: 6.8:1 */
-  --color-accent: #4a1fe0;      /* violet: headlines, links, buttons: 7.6:1 */
-  --color-on-accent: #ffffff;   /* text on violet: 8.2:1 */
-  --color-highlight: #ffdc4a;   /* yellow: FILL ONLY, never text on light (1.25:1) */
-  --color-on-highlight: #17153a;/* text on yellow: 12.9:1 */
-  --color-border: #8e88b8;      /* borders that must be seen: 3.06:1 */
+  /* fixed colours */
+  --lime: #c8f23a;
+  --yellow: #ffdc4a;
+  --black: #111111;
+  --white: #ffffff;
 
-  /* Not decided yet (see project notes): deep violet #24115f, lilac #e9e2ff, lime #d4ff3a.
-     Rule if used: yellow lives on light surfaces, lime only on violet ones. Never side by side. */
+  /* ACCENT (default: yellow). Overridden by data-accent="lime". */
+  --color-accent: var(--yellow);
+  --color-on-accent: var(--black);        /* text on an accent fill: 13.6:1 yellow, 14.6:1 lime */
 
-  /* type */
-  /* Fonts are bundled with the site (OFL-1.1 licences in public/licenses/) */
+  /* MODE: light (default) */
+  color-scheme: light;
+  --color-bg: #ffffff;                    /* page background */
+  --color-surface: #f4f4f6;               /* cards, panels */
+  --color-text: #111111;                  /* body text: 18.9:1 */
+  --color-text-muted: #595965;            /* secondary text: 6.9:1 */
+  --color-border: #8c8c99;                /* borders and outlines that must be seen: 3.3:1 */
+  --color-heading: var(--color-text);     /* light page: accent is too pale for text */
+  --color-link: var(--color-text);        /* links are always underlined (see global.css) */
+  --color-on-link: #ffffff;               /* text on a link-coloured fill, e.g. skip link */
+  --color-focus: #111111;                 /* focus ring: 18.9:1 */
+
+  /* fonts: Atkinson Hyperlegible Next only, bundled with the site (OFL-1.1, see public/licenses/) */
   --font-body: 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-heading: 'Bricolage Grotesque Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: var(--font-body);
+  --weight-body: 400;
+  --weight-strong: 700;                   /* name, bold inline text */
+  --weight-heading: 800;                  /* headlines only: everything else stays light */
+
+  /* type sizes */
   --text-s: 0.875rem;
   --text-m: 1.0625rem;
   --text-l: 1.5rem;
@@ -34,4 +57,37 @@
   /* layout */
   --content-width: 68rem;
   --radius: 0.5rem;
+}
+
+:root[data-accent="lime"] {
+  --color-accent: var(--lime);
+}
+
+/* MODE: dark. Used when the device asks for dark and the visitor has not chosen
+   light, or when the visitor chose dark. The two blocks must stay identical. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode="light"]) {
+    color-scheme: dark;
+    --color-bg: #101014;
+    --color-surface: #1a1a20;
+    --color-text: #ffffff;                /* 19.0:1 */
+    --color-text-muted: #b8b8c4;          /* 9.7:1 */
+    --color-border: #6e6e7c;              /* 3.7:1 */
+    --color-heading: var(--color-accent); /* lime 15.7:1, yellow 13.1:1 */
+    --color-link: var(--color-accent);
+    --color-on-link: #111111;
+    --color-focus: var(--color-accent);
+  }
+}
+:root[data-mode="dark"] {
+  color-scheme: dark;
+  --color-bg: #101014;
+  --color-surface: #1a1a20;
+  --color-text: #ffffff;
+  --color-text-muted: #b8b8c4;
+  --color-border: #6e6e7c;
+  --color-heading: var(--color-accent);
+  --color-link: var(--color-accent);
+  --color-on-link: #111111;
+  --color-focus: var(--color-accent);
 }

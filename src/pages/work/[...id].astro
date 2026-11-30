@@ -14,7 +14,7 @@ const { Content } = await render(project);
 const { title, summary, year, role, tags, cover, coverAlt } = project.data;
 ---
 
-<BaseLayout title={`${title} — Your Name`} description={summary}>
+<BaseLayout title={`${title} — Laura Okas`} description={summary}>
   <article class="section">
     <h1>{title}</h1>
     <p class="muted">{year} · {role}{tags.length ? ` · ${tags.join(', ')}` : ''}</p>
