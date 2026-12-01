@@ -12,7 +12,7 @@ body {
   line-height: 1.6;
 }
 
-/* Headlines are the only heavy text. */
+/* Headings are the only semi-bold text. */
 h1, h2, h3 {
   font-family: var(--font-heading);
   font-weight: var(--weight-heading);
@@ -41,6 +41,16 @@ img { max-width: 100%; height: auto; display: block; }
 }
 .section { padding-block: var(--space-xl); }
 .muted { color: var(--color-text-muted); }
+
+/* Text for screen readers only. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
 
 .grid {
   display: grid;

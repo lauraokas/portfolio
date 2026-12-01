@@ -6,10 +6,24 @@ const links = [
   { href: '/photography', label: 'Photography' },
   { href: '/about', label: 'About' },
 ];
+
+// The name as a two-line lockup. OKAS is shifted so that its A sits exactly under
+// the last A of LAURA. Each letter gets its own equal-width grid cell, so the
+// alignment is exact in any font.
+const first = 'LAURA'.split('');
+const last = 'OKAS'.split('');
+const startCol = first.lastIndexOf('A') + 1 - last.indexOf('A'); // 1-based column where OKAS starts
 ---
 
 <header class="container bar">
-  <a href="/" class="name">Laura Okas</a>
+  <!-- The real name is the (visually hidden) link text; the drawn letters are decoration. -->
+  <a href="/" class="name">
+    <span class="visually-hidden">Laura Okas</span>
+    <span class="lockup" aria-hidden="true">
+      {first.map((c, i) => <i style={`grid-area: 1 / ${i + 1}`}>{c}</i>)}
+      {last.map((c, i) => <i style={`grid-area: 2 / ${startCol + i}`}>{c}</i>)}
+    </span>
+  </a>
   <div class="right">
     <nav aria-label="Main">
       <ul>
@@ -23,7 +37,10 @@ const links = [
 
 <style>
   .bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-s) var(--space-l); padding-block: var(--space-m); }
-  .name { font-weight: var(--weight-strong); color: var(--color-text); text-decoration: none; }
+  .name { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-text); text-decoration: none; }
+  .name:hover .lockup { opacity: 0.65; }
+  .lockup { display: grid; grid-auto-columns: 0.95em; grid-auto-rows: 1.05em; font-size: 0.95rem; line-height: 1.05em; font-weight: var(--weight-ui); }
+  .lockup i { font-style: normal; text-align: center; }
   .right { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-s) var(--space-l); }
   ul { display: flex; flex-wrap: wrap; gap: var(--space-s) var(--space-l); list-style: none; margin: 0; padding: 0; }
   nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-text); text-decoration: none; }
@@ -32,7 +49,7 @@ const links = [
     min-height: 44px; padding: 0 var(--space-m);
     border: 2px solid var(--color-text); border-radius: 999px;
     background: transparent; color: var(--color-text);
-    font: inherit; font-size: var(--text-s); font-weight: 600; cursor: pointer;
+    font: inherit; font-size: var(--text-s); font-weight: var(--weight-ui); cursor: pointer;
   }
   .theme-toggle:hover,
   .theme-toggle[aria-pressed="true"] { background: var(--color-text); color: var(--color-bg); }

@@ -25,11 +25,11 @@
 
   /* MODE: light (default) */
   color-scheme: light;
-  --color-bg: #ffffff;                    /* page background */
-  --color-surface: #f4f4f6;               /* cards, panels */
-  --color-text: #111111;                  /* body text: 18.9:1 */
-  --color-text-muted: #595965;            /* secondary text: 6.9:1 */
-  --color-border: #8c8c99;                /* borders and outlines that must be seen: 3.3:1 */
+  --color-bg: #f4f4f2;                    /* page background: soft grey (owner's choice) */
+  --color-surface: #ffffff;               /* cards, panels: lift off the grey page */
+  --color-text: #111111;                  /* body text: 17.2:1 on the page, 18.9:1 on a card */
+  --color-text-muted: #595965;            /* secondary text: 6.3:1 on the page, 6.9:1 on a card */
+  --color-border: #85858f;                /* borders and outlines that must be seen: 3.3:1 on the page */
   --color-heading: var(--color-text);     /* light page: accent is too pale for text */
   --color-link: var(--color-text);        /* links are always underlined (see global.css) */
   --color-on-link: #ffffff;               /* text on a link-coloured fill, e.g. skip link */
@@ -38,9 +38,12 @@
   /* fonts: Atkinson Hyperlegible Next only, bundled with the site (OFL-1.1, see public/licenses/) */
   --font-body: 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-heading: var(--font-body);
-  --weight-body: 400;
-  --weight-strong: 700;                   /* name, bold inline text */
-  --weight-heading: 800;                  /* headlines only: everything else stays light */
+  /* Weights ("Lighter" preset, chosen by the owner): light overall, one semi-bold accent. */
+  --weight-light: 300;                    /* large display text only, e.g. the hero sentence */
+  --weight-body: 400;                     /* paragraphs, menu: never thinner at small sizes */
+  --weight-ui: 500;                       /* buttons, corner name */
+  --weight-strong: 600;                   /* the name inside the hero sentence, bold inline text */
+  --weight-heading: 600;                  /* headings */
 
   /* type sizes */
   --text-s: 0.875rem;
@@ -68,12 +71,12 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-mode="light"]) {
     color-scheme: dark;
-    --color-bg: #101014;
-    --color-surface: #1a1a20;
-    --color-text: #ffffff;                /* 19.0:1 */
-    --color-text-muted: #b8b8c4;          /* 9.7:1 */
-    --color-border: #6e6e7c;              /* 3.7:1 */
-    --color-heading: var(--color-accent); /* lime 15.7:1, yellow 13.1:1 */
+    --color-bg: #1a1817;                  /* charcoal (owner's choice) */
+    --color-surface: #242220;
+    --color-text: #ffffff;                /* 17.7:1 */
+    --color-text-muted: #b8b8c4;          /* 9.0:1 on the page, 8.1:1 on a card */
+    --color-border: #76768a;              /* 4.0:1 on the page, 3.6:1 on a card */
+    --color-heading: var(--color-accent); /* lime 13.7:1, yellow 13.1:1 */
     --color-link: var(--color-accent);
     --color-on-link: #111111;
     --color-focus: var(--color-accent);
@@ -81,11 +84,11 @@
 }
 :root[data-mode="dark"] {
   color-scheme: dark;
-  --color-bg: #101014;
-  --color-surface: #1a1a20;
+  --color-bg: #1a1817;
+  --color-surface: #242220;
   --color-text: #ffffff;
   --color-text-muted: #b8b8c4;
-  --color-border: #6e6e7c;
+  --color-border: #76768a;
   --color-heading: var(--color-accent);
   --color-link: var(--color-accent);
   --color-on-link: #111111;
