@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import WorkList from '../components/WorkList.astro';
 ---
 
 <BaseLayout title="Laura Okas — Service designer & researcher">
@@ -16,6 +17,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <p>My master’s degree is currently ongoing and I am in love with the decision past me made 3 years ago. I have had a chance to explore and understand that UX design the way I used to do it will not cut it for me. I’ve been part of real industry projects as well as smaller ones within our university. I have grown as a person and as a designer. I want to reach for the stars, try new methodologies, technologies and move along with the world.</p>
     </div>
   </section>
+
+  <section id="work" class="work" aria-labelledby="work-h">
+    <h2 id="work-h">Work</h2>
+    <WorkList />
+  </section>
 </BaseLayout>
 
 <style>
@@ -31,14 +37,16 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     text-wrap: balance;
   }
 
-  .about {
+  .about,
+  .work {
     display: grid;
     gap: var(--space-m);
     padding-block: clamp(3rem, 8vw, 7rem);
     border-top: 1px solid var(--color-border);
   }
   /* Small label; real heading for screen readers. */
-  .about h2 {
+  .about h2,
+  .work h2 {
     margin: 0.35rem 0 0;
     font-size: 0.85rem;
     font-weight: var(--weight-ui);
@@ -51,6 +59,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   .copy p:last-child { margin-bottom: 0; }
 
   @media (min-width: 56rem) {
-    .about { grid-template-columns: 14rem minmax(0, 1fr); gap: var(--space-l); }
+    .about,
+    .work { grid-template-columns: 14rem minmax(0, 1fr); gap: var(--space-l); }
   }
 </style>

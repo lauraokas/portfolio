@@ -11,7 +11,8 @@ const work = defineCollection({
       title: z.string(),
       summary: z.string(),             // one or two sentences, shown on cards
       year: z.number(),
-      role: z.string(),
+      kind: z.string().optional(),     // e.g. "School project, team of three"
+      role: z.string().optional(),     // your role, if you want it shown
       tags: z.array(z.string()).default([]),
       cover: image().optional(),       // e.g. ./cover.jpg in the project folder
       coverAlt: z.string().optional(), // describe the image for screen readers
