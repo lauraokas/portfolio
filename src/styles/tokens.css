@@ -1,6 +1,8 @@
 /* DESIGN TOKENS — the one place that controls how the site looks.
 
    Colour system: neutrals + ONE accent at a time.
+   - STATUS: the accent is PARKED (owner's decision). It is defined below but not
+     used by headings, links or focus rings; see CLAUDE.md "Parked for later".
    - ACCENT is lime or yellow. A small script in BaseLayout.astro picks one per
      visit and stores it for the browser session (data-accent on <html>).
      Without JavaScript the site uses yellow.
@@ -76,10 +78,10 @@
     --color-text: #ffffff;                /* 17.7:1 */
     --color-text-muted: #b8b8c4;          /* 9.0:1 on the page, 8.1:1 on a card */
     --color-border: #76768a;              /* 4.0:1 on the page, 3.6:1 on a card */
-    --color-heading: var(--color-accent); /* lime 13.7:1, yellow 13.1:1 */
-    --color-link: var(--color-accent);
-    --color-on-link: #111111;
-    --color-focus: var(--color-accent);
+    --color-heading: var(--color-text);   /* accent is parked: plain text colour for now */
+    --color-link: var(--color-text);      /* (switch back to var(--color-accent) to use lime 13.7:1 / yellow 13.1:1) */
+    --color-on-link: #1a1817;
+    --color-focus: var(--color-text);     /* 17.7:1 */
   }
 }
 :root[data-mode="dark"] {
@@ -89,8 +91,8 @@
   --color-text: #ffffff;
   --color-text-muted: #b8b8c4;
   --color-border: #76768a;
-  --color-heading: var(--color-accent);
-  --color-link: var(--color-accent);
-  --color-on-link: #111111;
-  --color-focus: var(--color-accent);
+  --color-heading: var(--color-text);
+  --color-link: var(--color-text);
+  --color-on-link: #1a1817;
+  --color-focus: var(--color-text);
 }

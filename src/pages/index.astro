@@ -1,23 +1,23 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ProjectCard from '../components/ProjectCard.astro';
-
-const featured = (await getCollection('work', ({ data }) => data.featured && !data.draft))
-  .sort((a, b) => a.data.order - b.data.order);
 ---
 
 <BaseLayout title="Laura Okas — Service designer & researcher">
-  <section class="section">
-    <h1>One sentence about who you are and what you do.</h1>
-    <p class="muted">A short line of supporting context goes here.</p>
-  </section>
-
-  <section class="section">
-    <h2>Selected work</h2>
-    <div class="grid">
-      {featured.map((p) => <ProjectCard project={p} />)}
-    </div>
-    <p><a href="/work">All work →</a></p>
+  <section class="hero" aria-labelledby="top">
+    <h1 id="top">Hi, I’m <strong>Laura Okas</strong>, a service designer and researcher.</h1>
   </section>
 </BaseLayout>
+
+<style>
+  .hero { padding-block: clamp(4rem, 14vw, 10rem); }
+  /* Light display weight; only the name is heavier. Keep the sentence on balanced lines. */
+  h1 {
+    max-width: 14em;
+    margin: 0;
+    font-size: clamp(2.4rem, 7.2vw, 6.6rem);
+    font-weight: var(--weight-light);
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+</style>
