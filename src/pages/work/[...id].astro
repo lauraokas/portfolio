@@ -42,5 +42,81 @@ const meta = [String(year), kind, role, tags.join(' · ')].filter(Boolean);
   }
   .meta { margin: 0; display: flex; flex-wrap: wrap; gap: 0 0.6rem; color: var(--color-text-muted); }
   .meta span + span::before { content: '·'; margin-right: 0.6rem; }
-  .prose { max-width: 38rem; margin-top: var(--space-xl); font-size: 1.25rem; line-height: 1.65; }
+  .prose { margin-top: var(--space-xl); font-size: 1.25rem; line-height: 1.65; }
+</style>
+
+<!-- The text and figures come from the Markdown file, so these styles are global. -->
+<style is:global>
+/* Text and figures that come from a project's Markdown file */
+.prose > :not(figure) { max-width: 38rem; }
+.prose h2 { margin: 3rem 0 0.75rem; }
+.prose h3 { margin: 2rem 0 0.5rem; font-size: 1.25rem; }
+.prose h2:first-child { margin-top: 0; }
+.prose p, .prose ol, .prose ul { margin: 0 0 1.2em; }
+.prose li { margin-bottom: 0.4em; }
+.prose .todo { color: var(--color-text-muted); }
+
+.prose .fig { margin: 2.5rem 0; font-size: 1rem; line-height: 1.45; }
+.prose .fig figcaption { margin-top: 0.9rem; max-width: 38rem; font-size: 0.95rem; color: var(--color-text-muted); }
+
+/* ---- Diagrams: the owner's own drawings, redrawn in English.
+   They keep their original palette on a white panel in both light and dark mode. ---- */
+.prose .dgwrap {
+  --d-blue: #0070c9; --d-blue-soft: #b9d7ee; --d-teal: #a9d8d4; --d-grey: #c6ccd4; --d-navy: #322f50;
+  --d-mint: #a9c9be; --d-slate: #7b8c99; --d-blue-mid: #3680c8; --d-blue-deep: #00467d; --d-grid: #dde1e6; --d-axis: #5b6270; --d-ink: #111111; --d-paper: #ffffff;
+  background: var(--d-paper); color: var(--d-ink); border-radius: 0.8rem; padding: 1.25rem; overflow-x: auto;
+}
+.prose .dgwrap:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+.prose .dg { display: block; width: 100%; height: auto; min-width: var(--min, 40rem); }
+.prose .dg text { font-family: var(--font-body); fill: var(--d-ink); font-weight: 400; }
+.prose .dg .w5 { font-weight: 500; }
+.prose .dg .w6 { font-weight: 600; }
+.prose .dg .up { letter-spacing: 0.06em; }
+/* flow chart */
+.prose .dg .bx { fill: var(--d-paper); stroke: var(--d-blue); stroke-width: 7; }
+.prose .dg .ar { fill: none; stroke: var(--d-ink); stroke-width: 4; stroke-linecap: round; }
+.prose .dg .dm { fill: var(--d-paper); stroke-width: 8; stroke-linejoin: round; }
+.prose .dg .dm.m1 { stroke: var(--d-mint); }
+.prose .dg .dm.m2 { stroke: var(--d-slate); }
+/* On narrow screens a second, upright version of the chart is shown so nothing has to scroll. */
+.prose .dgwrap.narrow { display: none; }
+@media (max-width: 44rem) {
+  .prose .dgwrap.wide { display: none; }
+  .prose .dgwrap.narrow { display: block; }
+}
+
+/* bar chart: the gridlines are deliberately light, only the zero line is strong */
+.prose .dg .gl { stroke: var(--d-grid); stroke-width: 1.5; }
+.prose .dg .gl0 { stroke: var(--d-axis); stroke-width: 2.5; }
+.prose .dg .tk { font-size: 30px; }
+.prose .dg .xl { font-size: 32px; }
+.prose .dg .ct { font-size: 38px; }
+.prose .dg .lg { font-size: 32px; }
+.prose .dg .ctn { font-size: 30px; }
+.prose .dg .lgn { font-size: 28px; }
+.prose .dg .tkn { font-size: 26px; }
+.prose .dg .yln { font-size: 28px; }
+.prose .dg .bvn { font-size: 28px; font-weight: 500; fill: var(--d-ink); }
+/* two kinds of bar that differ in lightness, both strong enough against the white panel (3:1 or more) */
+.prose .dg .br1 { fill: var(--d-blue-mid); }
+.prose .dg .br2 { fill: var(--d-blue-deep); }
+.prose .dg .bv { font-size: 30px; font-weight: 500; fill: var(--d-ink); paint-order: stroke; stroke: var(--d-paper); stroke-width: 8px; stroke-linejoin: round; }
+
+/* ---- Proposal cards: coloured frame, a rounded header with the number, Why? and How? ---- */
+.prose .pcards { list-style: none; margin: 1.5rem 0; padding: 0; display: grid; gap: 1.25rem; counter-reset: pc; max-width: none; }
+@media (min-width: 40rem) { .prose .pcards { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 64rem) { .prose .pcards { grid-template-columns: repeat(4, 1fr); } }
+.prose .pcard {
+  --d-blue: #0070c9; --d-teal: #a9d8d4; --d-grey: #c6ccd4; --d-navy: #322f50;
+  margin: 0; counter-increment: pc; overflow: hidden; color: #111;
+  border: 0.45rem solid var(--c); border-radius: 1.6rem; background: linear-gradient(#ffffff 55%, #ececec);
+  font-size: 1rem; line-height: 1.45;
+}
+.prose .pcard .head { background: var(--c); color: var(--ct); text-align: center; padding: 0.9rem 1rem 3.6rem; border-radius: 0 0 50% 50% / 0 0 3.4rem 3.4rem; }
+.prose .pcard .head::before { content: counter(pc); content: counter(pc) / ''; display: block; font-size: 3rem; line-height: 1.1; font-weight: var(--weight-light); }
+.prose .pcard .head h3 { margin: 0.3rem 0 0; font-size: 1.15rem; line-height: 1.2; min-height: 2.4em; color: inherit; }
+.prose .pcard .body { padding: 0.9rem 1.1rem 0.6rem; }
+.prose .pcard .lbl { margin: 0.3rem 0 0.35rem; font-weight: var(--weight-strong); font-size: 1.05rem; }
+.prose .pcard ul { margin: 0 0 0.9rem; padding-left: 1.1rem; }
+.prose .pcard ul li { margin: 0 0 0.4rem; }
 </style>
