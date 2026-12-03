@@ -27,6 +27,8 @@
 
   /* MODE: light (default) */
   color-scheme: light;
+  --color-figure-panel: transparent;    /* light mode: diagrams sit straight on the grey page (owner's request) */
+  --figure-pad: 0rem;
   --color-bg: #f4f4f2;                    /* page background: soft grey (owner's choice) */
   --color-surface: #ffffff;               /* cards, panels: lift off the grey page */
   --color-text: #111111;                  /* body text: 17.2:1 on the page, 18.9:1 on a card */
@@ -82,6 +84,8 @@
     --color-link: var(--color-text);      /* (switch back to var(--color-accent) to use lime 13.7:1 / yellow 13.1:1) */
     --color-on-link: #1a1817;
     --color-focus: var(--color-text);     /* 17.7:1 */
+    --color-figure-panel: #ffffff;        /* diagrams keep their light palette on a white panel */
+    --figure-pad: 1.25rem;
   }
 }
 :root[data-mode="dark"] {
@@ -95,4 +99,6 @@
   --color-link: var(--color-text);
   --color-on-link: #1a1817;
   --color-focus: var(--color-text);
+  --color-figure-panel: #ffffff;
+  --figure-pad: 1.25rem;
 }

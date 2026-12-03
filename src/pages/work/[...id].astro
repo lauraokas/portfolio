@@ -1,4 +1,6 @@
 ---
+// Handwriting font for the participants' notes in the journey-map worksheet (OFL-1.1, copy in public/licenses/).
+import '@fontsource/gaegu/latin-400.css';
 import { getCollection, render } from 'astro:content';
 import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -77,7 +79,7 @@ const meta = [String(year), kind, role, tags.join(' · ')].filter(Boolean);
 .prose .dgwrap {
   --d-blue: #0070c9; --d-blue-soft: #b9d7ee; --d-teal: #a9d8d4; --d-grey: #c6ccd4; --d-navy: #322f50;
   --d-mint: #a9c9be; --d-slate: #7b8c99; --d-blue-mid: #3680c8; --d-blue-deep: #00467d; --d-grid: #dde1e6; --d-axis: #5b6270; --d-ink: #111111; --d-paper: #ffffff;
-  background: var(--d-paper); color: var(--d-ink); border-radius: 0.8rem; padding: 1.25rem; overflow-x: auto;
+  background: var(--color-figure-panel); color: var(--d-ink); border-radius: 0.8rem; padding: var(--figure-pad); overflow-x: auto;
 }
 .prose .dgwrap:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
 .prose .dg { display: block; width: 100%; height: auto; min-width: var(--min, 40rem); }
@@ -116,11 +118,14 @@ const meta = [String(year), kind, role, tags.join(' · ')].filter(Boolean);
 .prose .dg .bv { font-size: 30px; font-weight: 500; fill: var(--d-ink); paint-order: stroke; stroke: var(--d-paper); stroke-width: 8px; stroke-linejoin: round; }
 
 /* On phones the diagram panels get a little less padding, so the drawings can be larger. */
-@media (max-width: 44rem) { .prose .dgwrap { padding: 0.75rem; } }
+@media (max-width: 44rem) { .prose .dgwrap { padding: min(var(--figure-pad), 0.75rem); } }
 
 /* Figures are as wide as the text column. The thesis's two widest diagrams (fig-xl) need more room
    to keep their text readable, so on wide screens they stick out evenly on both sides. */
-@media (min-width: 66rem) { .prose .fig.fig-xl { margin-inline: -8rem; } }
+/* Up to 8rem on each side, but never past the screen edge (1rem gap kept). */
+.prose .fig.fig-xl { margin-inline: min(0px, max(-8rem, calc(50% - 50vw + var(--space-m)))); }
+/* ...but its caption moves back in, so it lines up with the body text (the column is 46rem, half is 23rem). */
+.prose .fig.fig-xl figcaption { margin-inline: max(0px, min(8rem, calc(50vw - var(--space-m) - 23rem))); }
 .prose .fig-venn { max-width: 36rem; margin-inline: auto; }
 @media (max-width: 44rem) { .prose .fig-venn .dgwrap.narrow { max-width: 17.5rem; margin-inline: auto; } }
 
@@ -134,8 +139,8 @@ const meta = [String(year), kind, role, tags.join(' · ')].filter(Boolean);
 
 /* ---- Workshop: the three steps, as in the owner's presentation ---- */
 .prose .wsflow {
-  list-style: none; margin: 0; padding: 1.5rem 1.25rem; max-width: none;
-  display: grid; gap: 3rem; background: #ffffff; color: #111; border-radius: 0.8rem;
+  list-style: none; margin: 0; padding: 1.5rem var(--figure-pad); max-width: none;
+  display: grid; gap: 3rem; background: var(--color-figure-panel); color: #111; border-radius: 0.8rem;
 }
 .prose .wsflow > li { margin: 0; position: relative; }
 /* Arrows between the steps are decoration only (empty alt text); the numbers carry the order. */
@@ -144,7 +149,7 @@ const meta = [String(year), kind, role, tags.join(' · ')].filter(Boolean);
   transform: translateX(-50%); font-size: 2rem; line-height: 1; color: #111;
 }
 @media (min-width: 44rem) {
-  .prose .wsflow { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); column-gap: 5rem; align-items: start; padding: 2rem; }
+  .prose .wsflow { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); column-gap: 5rem; align-items: start; padding: 2rem calc(var(--figure-pad) * 1.6); }
   .prose .ws-notes { align-self: center; }
   .prose .ws-cards { grid-column: 1 / -1; }
   .prose .ws-brief::after { content: '\2192'; content: '\2192' / ''; left: auto; right: -3.9rem; top: 9rem; bottom: auto; transform: none; }
@@ -157,17 +162,16 @@ const meta = [String(year), kind, role, tags.join(' · ')].filter(Boolean);
 
 /* The problem brief: an A4 page redrawn in English. Its text scales with the page (cqw = % of the page width),
    so it keeps the original layout at any size. The readable text is in the "Read the problem brief" box below it. */
-.prose .brief { container-type: inline-size; width: 100%; max-width: 15rem; margin: 0 auto; aspect-ratio: 1 / 1.414; overflow: hidden; background: #fff; border-radius: 2px; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2); }
-.prose .b-in { padding: 6cqw 7cqw; font-size: 1.62cqw; line-height: 1.5; color: #111; }
-.prose .b-in p { margin: 0 0 2cqw; }
-.prose .b-in .b-lbl { margin-bottom: 3cqw; font-size: 1.6cqw; color: #666; }
-.prose .b-in .b-title { margin-bottom: 3.5cqw; font-size: 4.6cqw; line-height: 1.25; font-weight: var(--weight-strong); }
-.prose .b-row { display: grid; grid-template-columns: 44% 1fr; gap: 3cqw; align-items: center; margin-bottom: 2cqw; }
-.prose .b-row p { margin: 0; }
-.prose .b-venn { display: block; width: 100%; height: auto; }
-.prose .b-venn text { font-family: var(--font-body); font-size: 12.5px; fill: #333; }
-.prose .b-venn .bv6 { font-weight: var(--weight-strong); }
-.prose .b-in .b-hmw { margin: 0; padding-left: 1.8cqw; border-left: 0.6cqw solid #555; font-weight: var(--weight-strong); font-size: 1.75cqw; }
+.prose .brief { width: 100%; max-width: 15rem; margin: 0 auto; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2); }
+.prose .b-svg { display: block; width: 100%; height: auto; }
+.prose .b-svg text { font-family: var(--font-body); fill: #111; }
+.prose .b-svg .bl { font-size: 32px; font-weight: 300; fill: #444; }
+.prose .b-svg .bt { font-size: 92px; font-weight: 600; letter-spacing: -0.01em; }
+.prose .b-svg .bb { font-size: 36.5px; font-weight: 400; }
+.prose .b-svg .bh { font-size: 36.5px; font-weight: 600; }
+.prose .b-svg .bv { font-size: 24px; fill: #222; }
+.prose .b-svg .bv6 { font-size: 26px; font-weight: 600; }
+.prose .b-svg .bc { font-size: 28px; font-weight: 600; }
 .prose .b-more { margin: 0.6rem auto 0; max-width: 38rem; text-align: center; font-size: 1rem; }
 .prose .b-more summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; text-decoration: underline; text-underline-offset: 0.2em; }
 .prose .b-more summary::before { content: '+'; content: '+' / ''; margin-right: 0.4rem; text-decoration: none; }
@@ -220,7 +224,7 @@ const meta = [String(year), kind, role, tags.join(' · ')].filter(Boolean);
 .prose .jm-row { writing-mode: vertical-rl; text-orientation: sideways; transform: rotate(180deg); text-align: start; white-space: nowrap; font-size: 1.2cqw; line-height: 1.35; color: #6b6b6b; }
 .prose .jm-row b { color: #444; font-weight: var(--weight-strong); }
 .prose .jm-scr { height: auto; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); }
-.prose .jm-note { padding-left: 1.3cqw; list-style: disc; font-size: 1.25cqw; line-height: 1.3; }
+.prose .jm-note { padding-left: 1.3cqw; list-style: disc; font-family: 'Gaegu', var(--font-body); font-size: 1.4cqw; line-height: 1.12; letter-spacing: -0.04em; word-spacing: -0.05em; }
 .prose .jm-note li { margin: 0 0 0.5cqw; }
 .prose .jm-filled { padding: 0; background: transparent; }
 @media (max-width: 44rem) { .prose .jm-filled .jm { min-width: 44rem; } .prose .jm-filled { padding-bottom: 0.5rem; } }
