@@ -28,12 +28,11 @@ const meta = [String(year), kind, role, tags.join(' · ')].filter(Boolean);
 </BaseLayout>
 
 <style>
-  .project-page { padding-block: var(--space-l) var(--space-xl); }
+  .project-page { max-width: 46rem; margin-inline: auto; padding-block: var(--space-l) var(--space-xl); }
   .back { margin: 0 0 var(--space-l); }
   h1 {
-    max-width: 16em;
     margin: 0 0 var(--space-m);
-    font-size: clamp(2.2rem, 6vw, 4.5rem);
+    font-size: clamp(2.2rem, 5vw, 3.6rem);
     font-weight: var(--weight-light);
     letter-spacing: -0.03em;
     line-height: 1.08;
@@ -47,17 +46,31 @@ const meta = [String(year), kind, role, tags.join(' · ')].filter(Boolean);
 
 <!-- The text and figures come from the Markdown file, so these styles are global. -->
 <style is:global>
-/* Text and figures that come from a project's Markdown file */
-.prose > :not(figure) { max-width: 38rem; }
+/* Text and figures that come from a project's Markdown file.
+   Everything shares one centred column (46rem, about 70 characters a line), so text and pictures line up. */
 .prose h2 { margin: 3rem 0 0.75rem; }
 .prose h3 { margin: 2rem 0 0.5rem; font-size: 1.25rem; }
 .prose h2:first-child { margin-top: 0; }
 .prose p, .prose ol, .prose ul { margin: 0 0 1.2em; }
 .prose li { margin-bottom: 0.4em; }
 .prose .todo { color: var(--color-text-muted); }
+.prose ul { padding-left: 1.3rem; }
+
+/* Key facts at the top of a case study (context, team, role, methods, outcome) */
+.prose .facts { margin: 2rem 0; font-size: 1rem; line-height: 1.5; border-top: 1px solid var(--color-border); }
+.prose .facts > div { display: grid; grid-template-columns: 7rem 1fr; gap: 0 1rem; padding: 0.7rem 0; border-bottom: 1px solid var(--color-border); }
+.prose .facts dt { color: var(--color-text-muted); }
+.prose .facts dd { margin: 0; }
+@media (max-width: 30rem) { .prose .facts > div { grid-template-columns: 1fr; } }
+
+/* Tables (for example the design choices and why) */
+.prose table { width: 100%; margin: 1.5rem 0; border-collapse: collapse; font-size: 1rem; line-height: 1.5; }
+.prose th, .prose td { padding: 0.7rem 1rem 0.7rem 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--color-border); }
+.prose th { font-weight: var(--weight-strong); border-bottom-color: var(--color-text); }
+.prose th:first-child, .prose td:first-child { width: 40%; }
 
 .prose .fig { margin: 2.5rem 0; font-size: 1rem; line-height: 1.45; }
-.prose .fig figcaption { margin-top: 0.9rem; max-width: 38rem; font-size: 0.95rem; color: var(--color-text-muted); }
+.prose .fig figcaption { margin-top: 0.9rem; font-size: 0.95rem; color: var(--color-text-muted); }
 
 /* ---- Diagrams: the owner's own drawings, redrawn in English.
    They keep their original palette on a white panel in both light and dark mode. ---- */
@@ -102,10 +115,128 @@ const meta = [String(year), kind, role, tags.join(' · ')].filter(Boolean);
 .prose .dg .br2 { fill: var(--d-blue-deep); }
 .prose .dg .bv { font-size: 30px; font-weight: 500; fill: var(--d-ink); paint-order: stroke; stroke: var(--d-paper); stroke-width: 8px; stroke-linejoin: round; }
 
+/* On phones the diagram panels get a little less padding, so the drawings can be larger. */
+@media (max-width: 44rem) { .prose .dgwrap { padding: 0.75rem; } }
+
+/* Figures are as wide as the text column. The thesis's two widest diagrams (fig-xl) need more room
+   to keep their text readable, so on wide screens they stick out evenly on both sides. */
+@media (min-width: 66rem) { .prose .fig.fig-xl { margin-inline: -8rem; } }
+.prose .fig-venn { max-width: 36rem; margin-inline: auto; }
+@media (max-width: 44rem) { .prose .fig-venn .dgwrap.narrow { max-width: 17.5rem; margin-inline: auto; } }
+
+/* Engagement trigger map (the owner's framework, redrawn) */
+.prose .dg .tt { font-size: 22px; fill: #3d4f58; }
+.prose .dg .tn { font-size: 28px; fill: #3d4f58; }
+.prose .dg .tn2 { font-size: 25px; fill: #3d4f58; }
+.prose .dg .tg { fill: none; stroke: #c1cdd5; stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.prose .dg .tq { fill: none; stroke: #3d4f58; stroke-opacity: 0.45; stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.prose .dg .tl { fill: none; stroke-width: var(--sw); stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+
+/* ---- Workshop: the three steps, as in the owner's presentation ---- */
+.prose .wsflow {
+  list-style: none; margin: 0; padding: 1.5rem 1.25rem; max-width: none;
+  display: grid; gap: 3rem; background: #ffffff; color: #111; border-radius: 0.8rem;
+}
+.prose .wsflow > li { margin: 0; position: relative; }
+/* Arrows between the steps are decoration only (empty alt text); the numbers carry the order. */
+.prose .ws-brief::after, .prose .ws-notes::after {
+  content: '\2193'; content: '\2193' / ''; position: absolute; left: 50%; bottom: -2.6rem;
+  transform: translateX(-50%); font-size: 2rem; line-height: 1; color: #111;
+}
+@media (min-width: 44rem) {
+  .prose .wsflow { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); column-gap: 5rem; align-items: start; padding: 2rem; }
+  .prose .ws-notes { align-self: center; }
+  .prose .ws-cards { grid-column: 1 / -1; }
+  .prose .ws-brief::after { content: '\2192'; content: '\2192' / ''; left: auto; right: -3.9rem; top: 9rem; bottom: auto; transform: none; }
+}
+.prose .wslbl { margin: 1rem 0 0; text-align: center; font-size: 1rem; line-height: 1.4; }
+.prose .wslbl span {
+  display: inline-flex; align-items: center; justify-content: center; width: 1.8rem; height: 1.8rem; margin-right: 0.35rem;
+  border: 2px solid currentColor; border-radius: 50%; font-weight: var(--weight-strong);
+}
+
+/* The problem brief: an A4 page redrawn in English. Its text scales with the page (cqw = % of the page width),
+   so it keeps the original layout at any size. The readable text is in the "Read the problem brief" box below it. */
+.prose .brief { container-type: inline-size; width: 100%; max-width: 15rem; margin: 0 auto; aspect-ratio: 1 / 1.414; overflow: hidden; background: #fff; border-radius: 2px; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2); }
+.prose .b-in { padding: 6cqw 7cqw; font-size: 1.62cqw; line-height: 1.5; color: #111; }
+.prose .b-in p { margin: 0 0 2cqw; }
+.prose .b-in .b-lbl { margin-bottom: 3cqw; font-size: 1.6cqw; color: #666; }
+.prose .b-in .b-title { margin-bottom: 3.5cqw; font-size: 4.6cqw; line-height: 1.25; font-weight: var(--weight-strong); }
+.prose .b-row { display: grid; grid-template-columns: 44% 1fr; gap: 3cqw; align-items: center; margin-bottom: 2cqw; }
+.prose .b-row p { margin: 0; }
+.prose .b-venn { display: block; width: 100%; height: auto; }
+.prose .b-venn text { font-family: var(--font-body); font-size: 12.5px; fill: #333; }
+.prose .b-venn .bv6 { font-weight: var(--weight-strong); }
+.prose .b-in .b-hmw { margin: 0; padding-left: 1.8cqw; border-left: 0.6cqw solid #555; font-weight: var(--weight-strong); font-size: 1.75cqw; }
+.prose .b-more { margin: 0.6rem auto 0; max-width: 38rem; text-align: center; font-size: 1rem; }
+.prose .b-more summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; text-decoration: underline; text-underline-offset: 0.2em; }
+.prose .b-more summary::before { content: '+'; content: '+' / ''; margin-right: 0.4rem; text-decoration: none; }
+.prose .b-more[open] summary::before { content: '\2212'; content: '\2212' / ''; }
+.prose .b-more summary:focus-visible { outline: 3px solid #111; outline-offset: 2px; }
+.prose .b-text { text-align: left; line-height: 1.55; }
+.prose .b-text p { margin: 0 0 0.9em; }
+
+/* Sticky notes, as in the presentation */
+.prose .notes { list-style: none; margin: 0; padding: 0.5rem 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
+.prose .notes li {
+  margin: 0; width: 8.5rem; min-height: 7.5rem; padding: 0.8rem; display: flex; align-items: center; justify-content: center; text-align: center;
+  background: #ffe76a; color: #111; font-size: 1.05rem; line-height: 1.3; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+}
+.prose .notes li:nth-child(1) { transform: rotate(-4deg); }
+.prose .notes li:nth-child(2) { transform: rotate(2.5deg) translateY(0.4rem); }
+.prose .notes li:nth-child(3) { transform: rotate(-1.5deg); }
+
+/* Scenario cards: the original layout (drawing left, light grey story, then the task in two lines).
+   On wide screens the type scales with the card, like the printed card; on phones the card stacks. */
+.prose .scards { display: grid; gap: 1.6rem; }
+.prose .scard { container-type: inline-size; display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; border-radius: 0.4rem; background: #ffffff; box-shadow: 0 3px 14px rgba(0, 0, 0, 0.22); color: #111; }
+.prose .scard:nth-child(1) { transform: rotate(-0.8deg); }
+.prose .scard:nth-child(2) { transform: rotate(0.8deg); }
+.prose .scard img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.prose .sc-txt { display: flex; flex-direction: column; justify-content: space-between; gap: 2cqw; padding: 3.8cqw 3.4cqw 3.6cqw 2.9cqw; }
+.prose .sc-txt p { margin: 0; font-size: 1.5cqw; line-height: 1.7; color: #626262; }
+.prose .sc-txt .sc-ask { font-size: 2cqw; line-height: 1.45; color: #111; font-weight: var(--weight-ui); }
+@media (max-width: 44rem) {
+  .prose .scard { grid-template-columns: 1fr; transform: none !important; }
+  .prose .sc-txt { padding: 1rem 1.1rem 1.2rem; gap: 1rem; }
+  .prose .sc-txt p { font-size: 1rem; line-height: 1.6; }
+  .prose .sc-txt .sc-ask { font-size: 1.1rem; }
+}
+
+/* ---- Journey maps (redrawn in English). Positions are % of the worksheet, text is cqw, so the
+   worksheet keeps its proportions at any size. ---- */
+.prose .jm-pair { display: grid; gap: 2rem; align-items: center; margin-bottom: 2.5rem; }
+/* As on the slide: the worksheet takes about two thirds, the prototype pile one third and is about as tall. */
+@media (min-width: 44rem) { .prose .jm-pair { grid-template-columns: 2fr 1fr; gap: 1.5rem; } }
+.prose .jm-pair .wslbl, .prose .jm-lbl { color: var(--color-text); }
+.prose .jm { position: relative; width: 100%; container-type: inline-size; color: #111; }
+.prose .jm > * { position: absolute; margin: 0; }
+.prose .jm-card { left: 0; width: 100%; background: #ffffff; border-radius: 0.6cqw; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18); }
+.prose .jm-arrow { left: 0; width: 100%; }
+.prose .jm-top { display: flex; align-items: center; gap: 0.6cqw; font-size: 1.3cqw; font-weight: var(--weight-strong); }
+.prose .jm-top i { display: inline-block; width: 2cqw; height: 2cqw; margin-right: 1.2cqw; border: 1px solid #333; border-radius: 0.3cqw; }
+.prose .jm-slot { border: 1px dashed #b5b5b5; border-radius: 0.4cqw; }
+.prose .jm-hr { left: 0; width: 100%; border-top: 1px dashed #8a8a8a; }
+.prose .jm-row { writing-mode: vertical-rl; text-orientation: sideways; transform: rotate(180deg); text-align: start; white-space: nowrap; font-size: 1.2cqw; line-height: 1.35; color: #6b6b6b; }
+.prose .jm-row b { color: #444; font-weight: var(--weight-strong); }
+.prose .jm-scr { height: auto; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); }
+.prose .jm-note { padding-left: 1.3cqw; list-style: disc; font-size: 1.25cqw; line-height: 1.3; }
+.prose .jm-note li { margin: 0 0 0.5cqw; }
+.prose .jm-filled { padding: 0; background: transparent; }
+@media (max-width: 44rem) { .prose .jm-filled .jm { min-width: 44rem; } .prose .jm-filled { padding-bottom: 0.5rem; } }
+/* The paper prototype as a loose pile of screens in two overlapping rows, as on the slide */
+.prose .pile { position: relative; width: 100%; max-width: 16rem; margin: 0 auto; aspect-ratio: 300 / 424; }
+.prose .pile img { position: absolute; width: 36%; aspect-ratio: 257 / 450; object-fit: cover; object-position: top; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); }
+.prose .pile img:nth-child(1) { left: 0;   top: 1%;  transform: rotate(-5deg); }
+.prose .pile img:nth-child(2) { left: 32%; top: 0;   transform: rotate(2deg); }
+.prose .pile img:nth-child(3) { left: 64%; top: 2%;  transform: rotate(-2deg); }
+.prose .pile img:nth-child(4) { left: 1%;  top: 49%; transform: rotate(3deg); }
+.prose .pile img:nth-child(5) { left: 33%; top: 51%; transform: rotate(-3deg); }
+.prose .pile img:nth-child(6) { left: 63%; top: 48%; transform: rotate(4deg); }
+
 /* ---- Proposal cards: coloured frame, a rounded header with the number, Why? and How? ---- */
 .prose .pcards { list-style: none; margin: 1.5rem 0; padding: 0; display: grid; gap: 1.25rem; counter-reset: pc; max-width: none; }
 @media (min-width: 40rem) { .prose .pcards { grid-template-columns: 1fr 1fr; } }
-@media (min-width: 64rem) { .prose .pcards { grid-template-columns: repeat(4, 1fr); } }
 .prose .pcard {
   --d-blue: #0070c9; --d-teal: #a9d8d4; --d-grey: #c6ccd4; --d-navy: #322f50;
   margin: 0; counter-increment: pc; overflow: hidden; color: #111;
