@@ -6,7 +6,7 @@ kind: Team project
 tags: [Design systems, Web]
 featured: true
 order: 1
-draft: false
+draft: true  # hidden until the owner has written the page
 ---
 
 *[Write this case study here, in your own words.]*

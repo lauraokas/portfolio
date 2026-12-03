@@ -139,6 +139,8 @@ We tested a paper prototype with 9 participants recruited through posters around
 <figcaption>Participants laid the paper screens out in the order they would use them, then wrote comments, concerns, value and questions to clarify under each step.</figcaption>
 </figure>
 
+<!-- Workshop photos go here once consent is confirmed. -->
+
 Participants liked seeing agree, neutral and oppose side by side. They also raised bias, emotional opinions drowning out facts, and the effort of adding their own experience. One noted that the concept closed the gap between citizens and government but did little to make taking part easier.
 
 **What changed:** the concept was drifting toward a complaint box. We redesigned it around structured discussion, with roles, facilitation and a reward for contributing.

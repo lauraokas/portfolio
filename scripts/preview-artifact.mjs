@@ -28,7 +28,8 @@ let count = 0;
 for (const f of files) {
   const ext = extname(f);
   if (ext !== '.html' && ext !== '.css') continue;
-  let s = readFileSync(f, 'utf8').replaceAll('/_astro/', '/assets/');
+  // The live site lives under /portfolio (see astro.config.mjs); the preview has no such folder.
+  let s = readFileSync(f, 'utf8').replace(/(["(])\/portfolio(\/|")/g, (m, a, b) => a + '/' + (b === '"' ? '"' : '')).replaceAll('/_astro/', '/assets/');
   const fix = (u) => { count++; return rel(f, u); };
   s = s.replace(/\b(href|src)="(\/[^"\/][^"]*|\/)"/g, (_, a, u) => `${a}="${fix(u)}"`);
   s = s.replace(/\bsrcset="([^"]*)"/g, (_, v) => `srcset="${v.replace(/(^|,\s*)(\/[^\s,]+)/g, (m, p, u) => p + fix(u))}"`);
