@@ -6,8 +6,7 @@
    - ACCENT is lime or yellow. A small script in BaseLayout.astro picks one per
      visit and stores it for the browser session (data-accent on <html>).
      Without JavaScript the site uses yellow.
-   - MODE (light / dark) follows the visitor's device setting. The menu switch
-     overrides it and remembers the choice (data-mode on <html>).
+   - MODE: light only for now (dark mode switched off, values kept below).
    - Lime and yellow are too pale to be text on a light page (about 1.2:1), so on
      light pages they are FILLS only (backgrounds, highlights) with dark text on
      top. On dark pages they are used as text colour too (13:1 or better).
@@ -70,24 +69,8 @@
   --color-accent: var(--lime);
 }
 
-/* MODE: dark. Used when the device asks for dark and the visitor has not chosen
-   light, or when the visitor chose dark. The two blocks must stay identical. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-mode="light"]) {
-    color-scheme: dark;
-    --color-bg: #1a1817;                  /* charcoal (owner's choice) */
-    --color-surface: #242220;
-    --color-text: #ffffff;                /* 17.7:1 */
-    --color-text-muted: #b8b8c4;          /* 9.0:1 on the page, 8.1:1 on a card */
-    --color-border: #76768a;              /* 4.0:1 on the page, 3.6:1 on a card */
-    --color-heading: var(--color-text);   /* accent is parked: plain text colour for now */
-    --color-link: var(--color-text);      /* (switch back to var(--color-accent) to use lime 13.7:1 / yellow 13.1:1) */
-    --color-on-link: #1a1817;
-    --color-focus: var(--color-text);     /* 17.7:1 */
-    --color-figure-panel: #ffffff;        /* diagrams keep their light palette on a white panel */
-    --figure-pad: 1.25rem;
-  }
-}
+/* MODE: dark is SWITCHED OFF for the first version (owner's choice: the diagrams need a light page).
+   These values are kept for later; nothing sets data-mode="dark" now. */
 :root[data-mode="dark"] {
   color-scheme: dark;
   --color-bg: #1a1817;

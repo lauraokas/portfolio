@@ -19,28 +19,25 @@ const { title, description = 'Portfolio' } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
     <meta name="description" content={description} />
     <title>{title}</title>
     <!-- Runs before the page paints, so there is no flash of the wrong colour.
          Accent: one of the colours below, random per visit, kept for the browser session.
-         Mode: only set if the visitor used the menu switch; otherwise the device decides. -->
+         Dark mode is off for now: the site is always light. -->
     <script is:inline>
       (function () {
         var root = document.documentElement;
         var accents = ['lime', 'yellow'];
         var accent = null;
-        var mode = null;
         try {
           accent = sessionStorage.getItem('accent');
-          mode = localStorage.getItem('mode');
         } catch (e) {}
         if (accents.indexOf(accent) < 0) {
           accent = accents[Math.floor(Math.random() * accents.length)];
           try { sessionStorage.setItem('accent', accent); } catch (e) {}
         }
         root.setAttribute('data-accent', accent);
-        if (mode === 'light' || mode === 'dark') root.setAttribute('data-mode', mode);
       })();
     </script>
   </head>
