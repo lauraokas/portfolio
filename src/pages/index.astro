@@ -10,11 +10,14 @@ import WorkList from '../components/WorkList.astro';
 
   <section id="about" class="about" aria-labelledby="about-h">
     <h2 id="about-h">About</h2>
+    <div class="about-main">
+    <img class="portrait" src="/images/laura-okas.webp" width="1600" height="900" alt="Laura Okas crouching at the side of a road with her corgi, smiling at the camera." />
     <!-- The owner's own words. Keep the wording unless she asks for a change. -->
     <div class="copy">
       <p>I started as a UX designer in finance right after getting my bachelor’s degree from Estonian Academy of Arts. But I was still yearning for more. Almost 3 years into my career I quit my job and moved 7000km away from home and landed in South Korea. The plan was to jump head first into cold water and learn to survive in a new culture.</p>
       <p>I have always had the annoying habit of being too curious even outside of work and my friends hate me for my relentless “whys”. However, pushing myself by living in a country surrounded by culture I didn’t really know has changed this. I still ask the question way too much outside of work environment but I have found acceptance in not knowing or understanding every detail. With deep-rooted culture you reach a place with these “whys” where acceptance and designing for it is the way to go.</p>
       <p>My master’s degree is currently ongoing and I am in love with the decision past me made 3 years ago. I have had a chance to explore and understand that UX design the way I used to do it will not cut it for me. I’ve been part of real industry projects as well as smaller ones within our university. I have grown as a person and as a designer. I want to reach for the stars, try new methodologies, technologies and move along with the world.</p>
+    </div>
     </div>
   </section>
 
@@ -103,6 +106,9 @@ import WorkList from '../components/WorkList.astro';
     text-transform: uppercase;
     color: var(--color-text-muted);
   }
+  /* Portrait: a 16:9 photo above the About text, exactly as wide as the text so the edges line up. */
+  .about-main { display: grid; gap: var(--space-l); }
+  .portrait { display: block; width: 100%; max-width: 38rem; height: auto; border-radius: 0.4rem; }
   .copy { max-width: 38rem; font-size: 1.25rem; line-height: 1.65; }
   .copy p { margin: 0 0 1.2em; }
   .copy p:last-child { margin-bottom: 0; }
