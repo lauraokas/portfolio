@@ -3,9 +3,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import WorkList from '../components/WorkList.astro';
 ---
 
-<BaseLayout title="Laura Okas — Service designer & researcher">
+<BaseLayout title="Laura Okas — Researcher and service designer" description="Portfolio of Laura Okas, a researcher and service designer: case studies in user research, co-design and service design.">
   <section class="hero" aria-labelledby="top">
-    <h1 id="top">Hi, I’m <strong>Laura Okas</strong>, a service designer and researcher.</h1>
+    <h1 id="top">Hi, I’m <strong>Laura Okas</strong>, a researcher and service designer.</h1>
   </section>
 
   <section id="about" class="about" aria-labelledby="about-h">
@@ -21,6 +21,53 @@ import WorkList from '../components/WorkList.astro';
   <section id="work" class="work" aria-labelledby="work-h">
     <h2 id="work-h">Work</h2>
     <WorkList />
+  </section>
+  <section id="cv" class="cv" aria-labelledby="cv-h">
+    <h2 id="cv-h">CV</h2>
+    <!-- From the owner's CV, with the changes she asked for (4 Dec 2026): certificates left out,
+         the master's researcher role and UNIST added, high school removed. Phone number left out on purpose. -->
+    <div class="cv-body">
+      <section aria-labelledby="cv-exp">
+        <h3 id="cv-exp">Experience</h3>
+        <ul class="cv-list">
+          <li><p class="when">Sep 2025 – present</p><div><p class="what">Master’s researcher</p><p class="where"><a href="https://newdesign.studio/">New Design Studio</a></p></div></li>
+          <li><p class="when">Aug 2022 – Aug 2024</p><div><p class="what">UX Designer</p><p class="where">Swedbank Estonia</p><p class="note">Led UX research for business client systems; helped set up an AI goal area in the design community.</p></div></li>
+          <li><p class="when">Mar 2022 – Aug 2022</p><div><p class="what">Junior Specialist</p><p class="where">Swedbank Estonia</p></div></li>
+          <li><p class="when">Sep 2021 – Oct 2021</p><div><p class="what">UX Researcher (Internship)</p><p class="where">Clanbeat (startup)</p></div></li>
+          <li><p class="when">Apr 2021 – May 2021</p><div><p class="what">Design Intern</p><p class="where">RendIn (startup)</p></div></li>
+        </ul>
+      </section>
+      <section aria-labelledby="cv-edu">
+        <h3 id="cv-edu">Education</h3>
+        <ul class="cv-list">
+          <li><p class="when">Sep 2025 – present</p><div><p class="what">Ulsan National Institute of Science and Technology (UNIST)</p><p class="where">Department of Human-Centered Design and Technology, Master of Science</p></div></li>
+          <li><p class="when">2019 – 2022</p><div><p class="what">Estonian Academy of Arts</p><p class="where">Bachelor’s degree</p></div></li>
+        </ul>
+      </section>
+      <section aria-labelledby="cv-lang">
+        <h3 id="cv-lang">Languages</h3>
+        <ul class="cv-langs">
+          <li><p class="what">Estonian</p><p class="where">Native speaker</p></li>
+          <li><p class="what">English</p><p class="where">IELTS 8 (10 Feb 2024)</p></li>
+          <li><p class="what">Korean</p><p class="where">TOPIK level 6, score 230 (19 Oct 2025)</p></li>
+        </ul>
+      </section>
+      <section aria-labelledby="cv-skills">
+        <h3 id="cv-skills">Methods and tools</h3>
+        <dl class="cv-skills">
+          <div><dt class="what">Methods</dt><dd class="where">In-depth and expert interviews, focus groups, co-design workshops, affinity mapping, journey mapping, service blueprinting, prototyping, user testing, value tension analysis</dd></div>
+          <div><dt class="what">Tools</dt><dd class="where">Figma, Miro, Notion, Claude Code, Git (GitHub, GitLab)</dd></div>
+        </dl>
+      </section>
+      <section aria-labelledby="cv-links">
+        <h3 id="cv-links">Find me</h3>
+        <ul class="cv-contact">
+          <li><a href="mailto:okaslaura@gmail.com">Email: okaslaura@gmail.com</a></li>
+          <li><a href="https://www.linkedin.com/in/laura-okas">LinkedIn: laura-okas</a></li>
+          <li><a href="https://www.behance.net/lauraokas">Behance: lauraokas</a></li>
+        </ul>
+      </section>
+    </div>
   </section>
 </BaseLayout>
 
@@ -38,7 +85,8 @@ import WorkList from '../components/WorkList.astro';
   }
 
   .about,
-  .work {
+  .work,
+  .cv {
     display: grid;
     gap: var(--space-m);
     padding-block: clamp(3rem, 8vw, 7rem);
@@ -46,7 +94,8 @@ import WorkList from '../components/WorkList.astro';
   }
   /* Small label; real heading for screen readers. */
   .about h2,
-  .work h2 {
+  .work h2,
+  .cv h2 {
     margin: 0.35rem 0 0;
     font-size: 0.85rem;
     font-weight: var(--weight-ui);
@@ -60,6 +109,30 @@ import WorkList from '../components/WorkList.astro';
 
   @media (min-width: 56rem) {
     .about,
-    .work { grid-template-columns: 14rem minmax(0, 1fr); gap: var(--space-l); }
+    .work,
+    .cv { grid-template-columns: 14rem minmax(0, 1fr); gap: var(--space-l); }
+  }
+
+  /* CV: the same label-left layout; inside, date on the left and role/place on the right. */
+  .cv-body { display: grid; gap: var(--space-xl); max-width: 44rem; }
+  .cv h3 { margin: 0 0 var(--space-m); font-size: 1.35rem; font-weight: var(--weight-heading); }
+  .cv ul { list-style: none; margin: 0; padding: 0; }
+  .cv p { margin: 0; }
+  .cv-list li { display: grid; gap: 0.15rem var(--space-l); padding-block: 0.9rem; border-top: 1px solid var(--color-tier-3); }
+  .cv-list li:last-child { border-bottom: 1px solid var(--color-tier-3); }
+  .when { color: var(--color-text-muted); }
+  .what { font-size: 1.15rem; font-weight: var(--weight-strong); }
+  .where { color: var(--color-text-muted); }
+  .note { margin-top: 0.4rem !important; max-width: 34rem; line-height: 1.55; }
+  .where a { text-decoration: underline; text-underline-offset: 0.18em; }
+  .cv-langs { display: grid; gap: var(--space-m) var(--space-l); }
+  .cv-skills { display: grid; gap: var(--space-m); margin: 0; }
+  .cv-skills dd { margin: 0.15rem 0 0; line-height: 1.55; }
+  .cv-contact { display: grid; gap: 0.6rem; font-size: 1.1rem; }
+  /* Links are underlined; the padding keeps each one at least 24px tall to tap. */
+  .cv-contact a { display: inline-block; padding-block: 0.2rem; text-decoration: underline; text-underline-offset: 0.18em; overflow-wrap: anywhere; }
+  @media (min-width: 40rem) {
+    .cv-list li { grid-template-columns: 11rem minmax(0, 1fr); }
+    .cv-langs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
 </style>
