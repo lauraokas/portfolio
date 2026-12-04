@@ -39,6 +39,7 @@
   --color-focus: #111111;                 /* focus ring: 18.9:1 */
   --color-tier-2: #e6e6e1;                /* diagram fill, middle risk: text 15.1:1, muted text 5.5:1 */
   --color-tier-3: #d3d3cd;                /* diagram fill, highest risk: text 12.6:1, muted text 4.6:1 */
+  --shadow-browser: 0 1px 3px rgb(0 0 0 / 0.14), 0 10px 28px rgb(0 0 0 / 0.08); /* soft shadow around browser-framed screenshots */
 
   /* fonts: Atkinson Hyperlegible Next only, bundled with the site (OFL-1.1, see public/licenses/) */
   --font-body: 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;

@@ -14,8 +14,9 @@ export async function getStaticPaths() {
 
 const { project } = Astro.props;
 const { Content } = await render(project);
-const { title, summary, year, kind, role, tags, cover, coverAlt } = project.data;
-const meta = [String(year), kind, role, tags.join(' · ')].filter(Boolean);
+const { title, summary, year, kind, tags, cover, coverAlt } = project.data;
+// The role is not shown here: each case study gives it in its key facts.
+const meta = [String(year), kind, ...tags].filter(Boolean); // each tag gets its own dot, so all gaps match
 ---
 
 <BaseLayout title={`${title} — Laura Okas`} description={summary}>
@@ -165,14 +166,6 @@ const meta = [String(year), kind, role, tags.join(' · ')].filter(Boolean);
    so it keeps the original layout at any size. The readable text is in the "Read the problem brief" box below it. */
 .prose .brief { width: 100%; max-width: 15rem; margin: 0 auto; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2); }
 .prose .b-svg { display: block; width: 100%; height: auto; }
-.prose .b-svg text { font-family: var(--font-body); fill: #111; }
-.prose .b-svg .bl { font-size: 32px; font-weight: 300; fill: #444; }
-.prose .b-svg .bt { font-size: 92px; font-weight: 600; letter-spacing: -0.01em; }
-.prose .b-svg .bb { font-size: 36.5px; font-weight: 400; }
-.prose .b-svg .bh { font-size: 36.5px; font-weight: 600; }
-.prose .b-svg .bv { font-size: 24px; fill: #222; }
-.prose .b-svg .bv6 { font-size: 26px; font-weight: 600; }
-.prose .b-svg .bc { font-size: 28px; font-weight: 600; }
 .prose .b-more { margin: 0.6rem auto 0; max-width: 38rem; text-align: center; font-size: 1rem; }
 .prose .b-more summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; text-decoration: underline; text-underline-offset: 0.2em; }
 .prose .b-more summary::before { content: '+'; content: '+' / ''; margin-right: 0.4rem; text-decoration: none; }
@@ -182,10 +175,18 @@ const meta = [String(year), kind, role, tags.join(' · ')].filter(Boolean);
 .prose .b-text p { margin: 0 0 0.9em; }
 
 /* Sticky notes, as in the presentation */
-.prose .notes { list-style: none; margin: 0; padding: 0.5rem 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
+/* The bottom-right corner is cut off and a darker flap drawn in its place, so it looks folded up.
+   The shadow sits on the list (drop-shadow), because clip-path would cut off a box-shadow on each note. */
+.prose .notes { list-style: none; margin: 0; padding: 0.5rem 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.22)); }
 .prose .notes li {
-  margin: 0; width: 8.5rem; min-height: 7.5rem; padding: 0.8rem; display: flex; align-items: center; justify-content: center; text-align: center;
-  background: #ffe76a; color: #111; font-size: 1.05rem; line-height: 1.3; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+  --fold: 1.5rem;
+  position: relative; margin: 0; width: 8.5rem; min-height: 7.5rem; padding: 0.8rem; display: flex; align-items: center; justify-content: center; text-align: center;
+  background: #ffe76a; color: #111; font-size: 1.05rem; line-height: 1.3;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--fold)), calc(100% - var(--fold)) 100%, 0 100%);
+}
+.prose .notes li::after {
+  content: ''; position: absolute; right: 0; bottom: 0; width: var(--fold); height: var(--fold);
+  background: linear-gradient(to bottom right, #f3d23f 0%, #e2bf2c 50%, transparent 50%);
 }
 .prose .notes li:nth-child(1) { transform: rotate(-4deg); }
 .prose .notes li:nth-child(2) { transform: rotate(2.5deg) translateY(0.4rem); }
@@ -293,6 +294,23 @@ const meta = [String(year), kind, role, tags.join(' · ')].filter(Boolean);
 /* ---- Phone screens from a prototype: phone-sized, side by side on wide screens, stacked on phones ---- */
 .prose .shots { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5rem 2rem; }
 .prose .shot { flex: 0 1 17rem; margin: 0; }
-.prose .shot img { display: block; width: 100%; height: auto; border-radius: 1.6rem; border: 1px solid var(--color-border); }
+.prose .shot img { display: block; width: 100%; height: auto; border-radius: 1.6rem; border: 1px solid var(--color-tier-3); box-shadow: var(--shadow-browser); }
 .prose .shot-cap { margin: 0.6rem 0 0 !important; font-size: 0.95rem; line-height: 1.4; color: var(--color-text-muted); }
+
+/* Affinity diagram screenshots: overview, then a close-up */
+.prose .affinity img { display: block; width: 100%; height: auto; }
+.prose .affinity img + img { margin-top: 1rem; }
+
+/* ---- Screenshots in one shared browser frame (drawn here, so every screenshot matches) ---- */
+.prose .browser { border-radius: 0.6rem; overflow: hidden; background: var(--color-surface); box-shadow: var(--shadow-browser); }
+.prose .browser-bar { display: grid; grid-template-columns: minmax(2.5rem, 1fr) minmax(0, 22rem) minmax(2.5rem, 1fr); align-items: center; gap: 0.75rem; padding: 0.45rem 0.75rem; background: var(--color-tier-2); }
+.prose .browser-dots { display: flex; gap: 0.35rem; flex: none; }
+.prose .browser-dots i { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--color-border); }
+.prose .browser-url { min-width: 0; padding: 0.15rem 0.8rem; border-radius: 1rem; background: var(--color-surface); color: var(--color-text-muted); font-size: 0.8rem; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.prose .browser img { display: block; width: 100%; height: auto; }
+.prose .browser-grid { display: grid; gap: 1.5rem; }
+@media (min-width: 44rem) { .prose .browser-grid { grid-template-columns: 1fr 1fr; } }
+.prose .compare + .compare { margin-top: 2.5rem; }
+.prose .compare-name { margin: 0 0 0.75rem !important; font-weight: var(--weight-strong); font-size: 1.1rem; }
+.prose .shot-label { margin: 0 0 0.5rem !important; font-size: 0.95rem; color: var(--color-text-muted); }
 </style>

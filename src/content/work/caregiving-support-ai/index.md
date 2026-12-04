@@ -6,7 +6,7 @@ kind: School project, team of three
 role: Context system lead, prototyping
 tags: [Responsible AI, Research]
 featured: true
-order: 2
+order: 3
 draft: false
 ---
 
