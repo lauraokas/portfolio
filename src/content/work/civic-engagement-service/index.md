@@ -4,6 +4,7 @@ summary: NOKPA is a service concept that helps Korean citizens turn a frustratio
 year: 2026
 kind: School project, team of three
 role: Team leader
+lead: Team lead
 tags: [Research, Service design]
 featured: true
 order: 1

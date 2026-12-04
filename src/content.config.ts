@@ -13,6 +13,7 @@ const work = defineCollection({
       year: z.number(),
       kind: z.string().optional(),     // e.g. "School project, team of three"
       role: z.string().optional(),     // your role, if you want it shown
+      lead: z.string().optional(),     // a leadership role shown in the meta line, e.g. "Team lead"
       tags: z.array(z.string()).default([]),
       cover: image().optional(),       // e.g. ./cover.jpg in the project folder
       coverAlt: z.string().optional(), // describe the image for screen readers

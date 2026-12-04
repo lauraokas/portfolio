@@ -19,6 +19,7 @@ const projects = (await getCollection('work', ({ data }) => !data.draft)).sort(
         <p class="meta">
           <span>{p.data.year}</span>{' '}
           {p.data.kind && <><span>{p.data.kind}</span>{' '}</>}
+          {p.data.lead && <><span>{p.data.lead}</span>{' '}</>}
           {p.data.tags.map((t) => <><span>{t}</span>{' '}</>)}
         </p>
       </li>

@@ -14,9 +14,9 @@ export async function getStaticPaths() {
 
 const { project } = Astro.props;
 const { Content } = await render(project);
-const { title, summary, year, kind, tags, cover, coverAlt } = project.data;
+const { title, summary, year, kind, lead, tags, cover, coverAlt } = project.data;
 // The role is not shown here: each case study gives it in its key facts.
-const meta = [String(year), kind, ...tags].filter(Boolean); // each tag gets its own dot, so all gaps match
+const meta = [String(year), kind, lead, ...tags].filter(Boolean); // each tag gets its own dot, so all gaps match
 ---
 
 <BaseLayout title={`${title} — Laura Okas`} description={summary}>

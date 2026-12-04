@@ -4,6 +4,7 @@ summary: Building a shared component system for a department website made with A
 year: 2026
 kind: Team project, team of three
 role: Component library, landing page, Education page
+lead: Web redesign lead
 tags: [Design systems, Web]
 featured: true
 order: 2
