@@ -3,6 +3,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Cursor from '../components/Cursor.astro';
 import Backdrop from '../components/Backdrop.astro';
+import SmoothScroll from '../components/SmoothScroll.astro';
 import '@fontsource/atkinson-hyperlegible-next/300.css'; // large display text
 import '@fontsource/atkinson-hyperlegible-next/400.css'; // body text
 import '@fontsource/atkinson-hyperlegible-next/500.css'; // buttons, corner name
@@ -63,5 +64,6 @@ const { title, description = 'Portfolio' } = Astro.props;
     </main>
     <Footer />
     <Cursor />
+    <SmoothScroll />
   </body>
 </html>

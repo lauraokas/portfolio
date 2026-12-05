@@ -18,6 +18,21 @@ const { Content } = await render(project);
 const { title, summary, year, kind, lead, tags, cover, coverAlt } = project.data;
 // The role is not shown here: each case study gives it in its key facts.
 const meta = [String(year), kind, lead, ...tags].filter(Boolean); // each tag gets its own dot, so all gaps match
+
+// Group the case study into sections: every <h2> (## in the Markdown) and everything after it,
+// up to the next <h2>, becomes <section class="cs-sec"><h2>…</h2><div class="cs-body">…</div></section>.
+// This lets the heading stay in place in the left column while its own section scrolls,
+// and stop at the end of that section; it also gives screen readers a clear outline.
+// The opening paragraph and the key facts (before the first ##) stay as they are.
+// (Only top-level headings exist in the Markdown, so splitting the HTML at "<h2" is safe.)
+function sectionize(html: string): string {
+  return html.split(/(?=<h2[\s>])/).map((p) => {
+    if (!p.startsWith('<h2')) return p; // text before the first heading
+    const end = p.indexOf('</h2>') + 5;
+    return `<section class="cs-sec">${p.slice(0, end)}<div class="cs-body">${p.slice(end)}</div></section>`;
+  }).join('');
+}
+const html = project.rendered?.html ? sectionize(project.rendered.html) : null;
 ---
 
 <BaseLayout title={`${title} — Laura Okas`} description={summary}>
@@ -28,7 +43,7 @@ const meta = [String(year), kind, lead, ...tags].filter(Boolean); // each tag ge
       {meta.map((m) => <><span>{m}</span>{' '}</>)}
     </p>
     {cover && <Image src={cover} alt={coverAlt ?? ''} widths={[800, 1400]} sizes="(min-width: 68rem) 68rem, 100vw" />}
-    <div class="prose"><Content /></div>
+    <div class="prose">{html ? <Fragment set:html={html} /> : <Content />}</div>
     <!-- The other projects, so a reader can go straight on to the next case study. -->
     <section class="more" aria-labelledby="more-h">
       <h2 id="more-h">More work</h2>
@@ -162,7 +177,10 @@ const meta = [String(year), kind, lead, ...tags].filter(Boolean); // each tag ge
 </script>
 
 <style>
-  .project-page { max-width: 46rem; margin-inline: auto; padding-block: var(--space-l) var(--space-xl); }
+  /* Case-study layout (owner chose option A, 5 Dec 2026): the title, key facts and pictures use the
+     wide grid (the full site width, like the home page); running text stays in a narrow 38rem column
+     (about 60 characters a line), with each section's heading in a left column, like ABOUT/WORK/CV. */
+  .project-page { padding-block: var(--space-l) var(--space-xl); }
   /* "← All work" is navigation, like the menu and SCROLL, so it looks like them: small grey
      capitals with the marker highlighter on hover/focus (no underline; underlines are for links inside text). */
   .back { margin: 0 0 var(--space-l); }
@@ -174,10 +192,11 @@ const meta = [String(year), kind, lead, ...tags].filter(Boolean); // each tag ge
   .back a:hover, .back a:focus-visible { color: var(--color-text); }
   h1 {
     margin: 0 0 var(--space-m);
-    font-size: clamp(2.2rem, 5vw, 3.6rem);
-    font-weight: var(--weight-light);
-    letter-spacing: -0.03em;
-    line-height: 1.08;
+    max-width: 22ch;
+    font-size: clamp(2.4rem, 6.4vw, 5.2rem);
+    font-weight: var(--weight-heading); /* 600, the heaviest weight the site uses */
+    letter-spacing: -0.035em;
+    line-height: 1.02;
     color: var(--color-text);
     text-wrap: balance;
   }
@@ -186,6 +205,11 @@ const meta = [String(year), kind, lead, ...tags].filter(Boolean); // each tag ge
   .prose { margin-top: var(--space-xl); font-size: 1.25rem; line-height: 1.65; }
   /* Same small label as the sections on the home page (ABOUT, WORK, CV). */
   .more { margin-top: var(--space-xl); padding-top: var(--space-xl); border-top: 1px solid var(--color-border); }
+  /* On wide screens the label sits in the left column, as on the home page, and stays in place. */
+  @media (min-width: 56rem) {
+    .more { display: grid; grid-template-columns: 14rem minmax(0, 1fr); column-gap: var(--space-l); align-items: start; }
+    .more h2 { position: sticky; top: calc(var(--header-height) + var(--space-m)); }
+  }
   .more h2 {
     margin: 0 0 var(--space-l);
     font-size: 0.85rem;
@@ -199,21 +223,60 @@ const meta = [String(year), kind, lead, ...tags].filter(Boolean); // each tag ge
 <!-- The text and figures come from the Markdown file, so these styles are global. -->
 <style is:global>
 /* Text and figures that come from a project's Markdown file.
-   Everything shares one centred column (46rem, about 70 characters a line), so text and pictures line up. */
-.prose h2 { margin: 3rem 0 0.75rem; }
+   The page groups each ## heading and its text into <section class="cs-sec"><h2/><div class="cs-body">.
+   Phones and narrow windows: one column; text at most 38rem wide, pictures the full width.
+   Wide screens (56rem+): three columns, [label 14rem] [text 38rem] [rest]. The heading sits in the label
+   column and stays in place (sticky) while its section scrolls. EVERY picture follows one rule: it starts at
+   the text's left edge and ends at the right edge of the page; smaller ones (the Venn) sit on the text's
+   left edge. Nothing is centred. Captions line up with the text. */
+.prose { counter-reset: sec; }
+.prose > p, .prose .cs-body > :where(p, ul, ol, h3, blockquote, .pullquote) { max-width: 38rem; }
+.prose > .cs-sec { margin-top: 3.5rem; }
+.prose > .cs-sec:first-child { margin-top: 0; }
+.prose .cs-sec > h2 { counter-increment: sec; margin: 0 0 0.75rem; font-size: 1.6rem; line-height: 1.2; text-wrap: balance; }
+/* Section number, decorative: the "/ ''" keeps screen readers from reading it out. */
+.prose .cs-sec > h2::before {
+  content: counter(sec, decimal-leading-zero); content: counter(sec, decimal-leading-zero) / '';
+  display: block; margin-bottom: 0.4rem;
+  font-size: 0.8rem; font-weight: var(--weight-ui); letter-spacing: 0.12em; color: var(--color-text-muted);
+}
+.prose .cs-body > :first-child { margin-top: 0; }
 .prose h3 { margin: 2rem 0 0.5rem; font-size: 1.25rem; }
-.prose h2:first-child { margin-top: 0; }
+
+/* The opening paragraph is a larger lead under the title. */
+.prose > p:first-child { max-width: 46rem; margin-bottom: var(--space-l); font-size: clamp(1.35rem, 2.2vw, 1.6rem); line-height: 1.45; font-weight: var(--weight-light); }
+@media (max-width: 40rem) { .prose > p:first-child { font-weight: var(--weight-body); } } /* never light at small sizes */
+
+@media (min-width: 56rem) {
+  .prose { display: grid; grid-template-columns: [full-start label-start] 14rem [label-end text-start] minmax(0, 38rem) [text-end] minmax(0, 1fr) [full-end]; column-gap: var(--space-l); }
+  .prose > * { grid-column: full; min-width: 0; }
+  .prose > .cs-sec { display: grid; grid-template-columns: subgrid; align-items: start; margin-top: 4.5rem; }
+  .prose > .cs-sec:first-child { margin-top: 0; }
+  .prose .cs-sec > h2 {
+    grid-column: label; grid-row: 1; margin: 0; padding-top: 0.25rem; font-size: 1.5rem;
+    position: sticky; top: calc(var(--header-height) + var(--space-m)); /* stays just below the sticky menu */
+  }
+  .prose .cs-body { grid-column: text-start / full-end; grid-row: 1; display: grid; min-width: 0;
+    grid-template-columns: [text-start band-start] minmax(0, 38rem) [text-end] minmax(0, 1fr) [band-end]; }
+  .prose .cs-body > * { grid-column: text; min-width: 0; }
+  .prose .cs-body > :is(figure, table, .pcards) { grid-column: band; width: 100%; margin-inline: 0; }
+  .prose .cs-body > .pullquote { grid-column: text; }
+  .prose .cs-body > .fig-venn { max-width: 36rem; justify-self: start; }
+}
 .prose p, .prose ol, .prose ul { margin: 0 0 1.2em; }
 .prose li { margin-bottom: 0.4em; }
 .prose .todo { color: var(--color-text-muted); }
 .prose ul { padding-left: 1.3rem; }
 
-/* Key facts at the top of a case study (context, team, role, methods, outcome) */
-.prose .facts { margin: 2rem 0; font-size: 1rem; line-height: 1.5; border-top: 1px solid var(--color-border); }
-.prose .facts > div { display: grid; grid-template-columns: 7rem 1fr; gap: 0 1rem; padding: 0.7rem 0; border-bottom: 1px solid var(--color-border); }
-.prose .facts dt { color: var(--color-text-muted); }
+/* Key facts at the top of a case study (context, team, role, methods, outcome): a strip of columns
+   across the wide grid; the columns wrap onto more rows as the window narrows. */
+.prose .facts {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0 var(--space-l);
+  margin: 0 0 var(--space-xl); font-size: 1rem; line-height: 1.5; border-top: 1px solid var(--color-text);
+}
+.prose .facts > div { padding: 0.9rem 0 1rem; }
+.prose .facts dt { margin-bottom: 0.35rem; font-size: 0.8rem; font-weight: var(--weight-ui); letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-text-muted); }
 .prose .facts dd { margin: 0; }
-@media (max-width: 30rem) { .prose .facts > div { grid-template-columns: 1fr; } }
 
 /* Tables (for example the design choices and why) */
 .prose table { width: 100%; margin: 1.5rem 0; border-collapse: collapse; font-size: 1rem; line-height: 1.5; }
@@ -222,7 +285,7 @@ const meta = [String(year), kind, lead, ...tags].filter(Boolean); // each tag ge
 .prose th:first-child, .prose td:first-child { width: 40%; }
 
 .prose .fig { margin: 2.5rem 0; font-size: 1rem; line-height: 1.45; }
-.prose .fig figcaption { margin-top: 0.9rem; font-size: 0.95rem; color: var(--color-text-muted); }
+.prose .fig figcaption { max-width: 38rem; margin-top: 0.9rem; font-size: 0.95rem; color: var(--color-text-muted); }
 
 /* ---- Diagrams: the owner's own drawings, redrawn in English.
    They keep their original palette on a white panel in both light and dark mode. ---- */
@@ -283,13 +346,11 @@ const meta = [String(year), kind, lead, ...tags].filter(Boolean); // each tag ge
 /* On phones the diagram panels get a little less padding, so the drawings can be larger. */
 @media (max-width: 44rem) { .prose .dgwrap { padding: min(var(--figure-pad), 0.75rem); } }
 
-/* Figures are as wide as the text column. The thesis's two widest diagrams (fig-xl) need more room
-   to keep their text readable, so on wide screens they stick out evenly on both sides. */
-/* Up to 8rem on each side, but never past the screen edge (1rem gap kept). */
-.prose .fig.fig-xl { margin-inline: min(0px, max(-8rem, calc(50% - 50vw + var(--space-m)))); }
-/* ...but its caption moves back in, so it lines up with the body text (the column is 46rem, half is 23rem). */
-.prose .fig.fig-xl figcaption { margin-inline: max(0px, min(8rem, calc(50vw - var(--space-m) - 23rem))); }
-.prose .fig-venn { max-width: 36rem; margin-inline: auto; }
+/* The thesis flowchart is as wide as every other figure, so its step labels are drawn 15% larger
+   than in the original (30 → 34.5 units; still inside their boxes) to stay above 11px. */
+.prose .flow text.w5 { font-size: 34.5px; }
+.prose .flow text.w5.up { font-size: 37px; }
+.prose .fig-venn { max-width: 36rem; }
 @media (max-width: 44rem) { .prose .fig-venn .dgwrap.narrow { max-width: 17.5rem; margin-inline: auto; } }
 
 /* Engagement trigger map (the owner's framework, redrawn) */

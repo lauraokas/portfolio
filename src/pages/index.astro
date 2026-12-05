@@ -232,9 +232,9 @@ import WorkList from '../components/WorkList.astro';
 
 <style>
   /* The hero fills the first screen on every device. The menu floats over its top edge
-     (only on the home page), so the name sentence and the menu share that one screen.
+     (only on the home page; fixed, so it stays on top while scrolling), so the name sentence and the menu share that one screen.
      svh = the screen height with the phone browser's address bar showing. */
-  :global(body:has(.hero) > header) { position: absolute; top: 0; left: 0; right: 0; z-index: 1; }
+  :global(body:has(.hero) > header) { position: fixed; top: 0; left: 0; right: 0; }
   .hero {
     position: relative;
     min-height: 100vh;
@@ -344,7 +344,7 @@ import WorkList from '../components/WorkList.astro';
     @media (min-height: 30rem) {
       .about h2,
       .work h2,
-      .cv h2 { position: sticky; top: var(--space-l); align-self: start; }
+      .cv h2 { position: sticky; top: calc(var(--header-height) + var(--space-m)); align-self: start; } /* stays below the sticky menu bar */
     }
   }
 

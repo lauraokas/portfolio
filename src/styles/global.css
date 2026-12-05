@@ -2,6 +2,10 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
+/* The menu is sticky: jumping to #about, #work or #cv (or tabbing to a link) leaves room
+   for it, so nothing lands hidden under the bar (WCAG 2.4.11 Focus Not Obscured). */
+html { scroll-padding-top: calc(var(--header-height) + 1rem); }
+
 body {
   margin: 0;
   background: var(--color-bg);

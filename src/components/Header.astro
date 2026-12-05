@@ -15,7 +15,8 @@ const last = 'OKAS'.split('');
 const startCol = first.lastIndexOf('A') + 1 - last.indexOf('A'); // 1-based column where OKAS starts
 ---
 
-<header class="container bar">
+<header class="site-header" data-scrolled="false">
+<div class="container bar">
   <!-- The real name is the (visually hidden) link text; the drawn letters are decoration. -->
   <a href="/" class="name">
     <span class="visually-hidden">Laura Okas</span>
@@ -33,10 +34,36 @@ const startCol = first.lastIndexOf('A') + 1 - last.indexOf('A'); // 1-based colu
     <!-- Dark mode is switched off for the first version (the owner's diagrams need a light page).
          The old switch is in git history (commit 242d7ad) if it comes back. -->
   </div>
+</div>
 </header>
 
+<script>
+  // Show the frosted glass only once content has scrolled under the menu.
+  const header = document.querySelector<HTMLElement>('.site-header');
+  if (header) {
+    const update = () => { header.dataset.scrolled = String(window.scrollY > 4); };
+    window.addEventListener('scroll', update, { passive: true });
+    update();
+  }
+</script>
+
 <style>
-  .bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-s) var(--space-l); padding-block: var(--space-m); }
+  /* The menu stays at the top of the window on every page (sticky).
+     When content scrolls under it, a frosted-glass layer fades in behind it: the content
+     is blurred and softened by the page colour, so the menu text stays clear (18:1 on the
+     page colour; at least 12:1 even with black text blurred behind it). The glass reaches
+     1rem below the bar and fades out there, so it has no hard bottom edge. */
+  .site-header { position: sticky; top: 0; z-index: 50; isolation: isolate; }
+  .site-header::before {
+    content: ''; position: absolute; inset: 0 0 -1rem; z-index: -1; pointer-events: none;
+    background: var(--color-header-glass);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1rem), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 1rem), transparent);
+    opacity: 0; transition: opacity 0.3s ease;
+  }
+  .site-header[data-scrolled='true']::before { opacity: 1; }
+  .bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-s) var(--space-l); padding-block: 0.625rem; }
   .name { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-text); text-decoration: none; }
   .lockup { display: grid; grid-auto-columns: 0.95em; grid-auto-rows: 1.05em; font-size: 0.95rem; line-height: 1.05em; font-weight: var(--weight-ui); isolation: isolate; }
   /* Highlighter for the name (it links to the home page): one marker stroke under LAURA,

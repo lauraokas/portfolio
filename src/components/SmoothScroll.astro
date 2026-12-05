@@ -1,0 +1,70 @@
+---
+// Smooth scrolling (owner's request, 5 Dec 2026, after seeing it on vandanar.design).
+// Uses Lenis (https://github.com/darkroomengineering/lenis, MIT licence), bundled with the site.
+// A mouse-wheel turn normally jumps the page at once; with Lenis the page glides there over
+// about 1.15 s and eases out. Jump links (menu, SCROLL ↓) glide too.
+// Only with motion on: the Motion switch or the device's "reduce motion" setting turns it off
+// at once (WCAG 2.3.3). Touch scrolling on phones is left as the device does it; the keyboard and
+// find-in-page keep working, because Lenis moves the page's real scroll position.
+import 'lenis/dist/lenis.css';
+---
+
+<script>
+  import Lenis from 'lenis';
+
+  const root = document.documentElement;
+  let lenis: Lenis | null = null;
+  let frame = 0;
+
+  function start() {
+    if (lenis || root.dataset.motion === 'off') return;
+    lenis = new Lenis({
+      duration: 1.15,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // fast start, long soft stop
+      smoothWheel: true,
+    });
+    const raf = (t: number) => {
+      lenis?.raf(t);
+      frame = requestAnimationFrame(raf);
+    };
+    frame = requestAnimationFrame(raf);
+  }
+
+  function stop() {
+    if (!lenis) return;
+    cancelAnimationFrame(frame);
+    lenis.destroy();
+    lenis = null;
+  }
+
+  // Jump links on the same page (menu ABOUT/WORK/CV on the home page, SCROLL ↓) glide too.
+  // Afterwards the address and keyboard focus move to the target, as a normal jump would do,
+  // so the next Tab continues from there. The skip link is left alone: it must jump at once.
+  document.addEventListener('click', (e) => {
+    if (!lenis || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = (e.target as Element).closest?.('a[href*="#"]') as HTMLAnchorElement | null;
+    if (!a || a.classList.contains('skip-link')) return;
+    const url = new URL(a.href, location.href);
+    const page = (path: string) => path.replace(/index\.html$/, ''); // "/" and "/index.html" are the same page
+    if (page(url.pathname) !== page(location.pathname) || !url.hash) return;
+    const target = document.getElementById(decodeURIComponent(url.hash.slice(1)));
+    if (!target) return;
+    e.preventDefault();
+    lenis.scrollTo(target, {
+      // no offset needed: Lenis already leaves the room set by scroll-padding-top (global.css) for the sticky menu
+      duration: 1.4,
+      onComplete: () => {
+        history.pushState(null, '', url.hash);
+        if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+        target.focus({ preventScroll: true });
+      },
+    });
+  });
+
+  start();
+  // The Motion switch changes data-motion on <html>.
+  new MutationObserver(() => (root.dataset.motion === 'off' ? stop() : start())).observe(root, {
+    attributes: true,
+    attributeFilter: ['data-motion'],
+  });
+</script>
