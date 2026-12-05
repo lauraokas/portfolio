@@ -43,6 +43,30 @@ const startCol = first.lastIndexOf('A') + 1 - last.indexOf('A'); // 1-based colu
   .lockup i { font-style: normal; text-align: center; }
   .right { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-s) var(--space-l); }
   ul { display: flex; flex-wrap: wrap; gap: var(--space-s) var(--space-l); list-style: none; margin: 0; padding: 0; }
-  nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-text); text-decoration: none; }
-  nav a:hover { text-decoration: underline; text-decoration-thickness: 0.16em; text-underline-offset: 0.2em; }
+  /* Menu links: small spaced capitals, made with CSS so screen readers still read
+     "About", not "A-B-O-U-T". Extra letter spacing keeps capitals from crowding. */
+  nav a {
+    position: relative; isolation: isolate;
+    display: inline-flex; align-items: center; min-height: 44px;
+    color: var(--color-text); text-decoration: none;
+    font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.12em;
+    margin-right: -0.12em; /* the spacing after the last letter would push the word off-centre */
+  }
+  /* Highlighter: on hover or keyboard focus a grey marker stroke sweeps in from the
+     left behind the lower part of the word, like highlighting a quote in a transcript.
+     It changes shape, not only colour, and the focus ring stays as well.
+     With motion off the global rule removes the transition, so it appears at once. */
+  nav a::before {
+    content: ''; position: absolute; z-index: -1;
+    left: -0.3em; right: -0.18em; top: 50%; height: 0.62em; transform: translateY(-10%) scaleX(0) rotate(-1.2deg);
+    background: var(--color-highlight); border-radius: 0.2em 0.35em 0.25em 0.4em;
+    transform-origin: left center;
+    transition: transform 0.28s cubic-bezier(0.3, 0.7, 0.3, 1);
+  }
+  /* Very narrow phones: tighter gaps so the menu stays on one row beside the name. */
+  @media (max-width: 22rem) {
+    .bar, ul { column-gap: var(--space-m); }
+    nav a { letter-spacing: 0.08em; margin-right: -0.08em; }
+  }
+  nav a:hover::before, nav a:focus-visible::before { transform: translateY(-10%) scaleX(1) rotate(-1.2deg); }
 </style>
