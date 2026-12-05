@@ -18,8 +18,6 @@ import WorkList from '../components/WorkList.astro';
       </span>
     </p>
     <!-- A full-screen hero can look like the end of the page, so a small cue shows there is more below. -->
-    <!-- Motion on/off for the whole site (accessibility requirement). Shown only when JavaScript runs. -->
-    <button type="button" class="motion marker" aria-pressed="true" hidden>Motion<span class="state" aria-hidden="true"> on</span></button>
     <a class="scroll marker" href="#about">Scroll<span class="visually-hidden"> to About</span> <span aria-hidden="true">↓</span></a>
   </section>
 
@@ -121,25 +119,11 @@ import WorkList from '../components/WorkList.astro';
 
   if (roles && txt && motionOn()) run();
 
-  // The Motion switch: turns all movement on the site on or off and remembers it on this device.
-  const button = document.querySelector<HTMLButtonElement>('.motion');
-  if (button) {
-    const root = document.documentElement;
-    const show = () => {
-      const on = motionOn();
-      button.setAttribute('aria-pressed', String(on));
-      button.querySelector('.state')!.textContent = on ? ' on' : ' off';
-    };
-    button.hidden = false;
-    show();
-    button.addEventListener('click', () => {
-      const next = motionOn() ? 'off' : 'on';
-      root.dataset.motion = next;
-      try { localStorage.setItem('motion', next); } catch (e) {}
-      show();
-      if (next === 'off') stop(); else if (roles && txt) run();
-    });
-  }
+  // The Motion switch lives in the menu (Header.astro) and changes data-motion on <html>;
+  // the typewriter stops (full line) or starts again to match.
+  new MutationObserver(() => {
+    if (!motionOn()) stop(); else if (roles && txt && !roles.classList.contains('is-typing')) run();
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion'] });
 </script>
 
 <script>
@@ -261,24 +245,6 @@ import WorkList from '../components/WorkList.astro';
   }
   /* Hover and focus: the shared .marker highlighter (global.css); the text also turns full strength. */
   .scroll:hover, .scroll:focus-visible { color: var(--color-text); }
-  .motion {
-    position: absolute;
-    right: 0;
-    bottom: var(--space-l);
-    min-height: 44px;
-    padding: 0;
-    border: 0;
-    background: none;
-    cursor: pointer;
-    color: var(--color-text-muted);
-    font: inherit;
-    font-size: 0.85rem;
-    font-weight: var(--weight-ui);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-  }
-  .motion:hover, .motion:focus-visible { color: var(--color-text); }
-  .motion[hidden] { display: none; }
   /* The name in semi-bold; the keywords below in the light display weight. */
   h1 {
     margin: 0;

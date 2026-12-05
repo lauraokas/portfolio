@@ -22,7 +22,10 @@
   const gl = canvas?.getContext('webgl2', { antialias: false, alpha: false });
 
   // Settings agreed with the owner (5 Dec 2026).
-  const GLASS = { radius: 170, zoom: 3.5, ripple: 0.3, edge: 0.3 }; // radius in CSS px
+  const GLASS = { radius: 170, zoom: 3.5, ripple: 0.3, edge: 0.3 }; // radius in CSS px: full strength, over the home page's first screen (.hero)
+  // Everywhere else the glass is quieter (owner, 5 Dec 2026): smaller, less enlargement, less ripple,
+  // marks under it only a little darker. It changes smoothly as the pointer crosses the end of the first screen.
+  const QUIET = { radius: 120, zoom: 1.8, ripple: 0.15, tint: 0.45 };
   const FOLLOW = 5;   // how quickly the glass follows the pointer (higher = faster)
   const GROW = 4;     // how quickly the glass appears and fades
 
@@ -105,12 +108,16 @@
     g.bindFramebuffer(g.FRAMEBUFFER, null);
     g.uniform1i(U.T, 0);
     g.uniform3fv(U.BG, hexToRgb('--color-bg'));
-    g.uniform3fv(U.C0, hexToRgb('--color-backdrop-mark'));
-    g.uniform3fv(U.C1, hexToRgb('--color-backdrop-mark-lens'));
+    const C0 = hexToRgb('--color-backdrop-mark'), C1 = hexToRgb('--color-backdrop-mark-lens');
+    g.uniform3fv(U.C0, C0);
+    const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 
     let K = 1, W = 0, H = 0, still = true, queued = false, last = 0, t = 0;
     const P = { x: 0, y: 0 }, L = { x: 0, y: 0 };
     let z = 0, inside = false, timer = 0;
+    let s = 0; // glass strength: 1 over the home page's first screen, 0 (quiet) everywhere else
+    const hero = document.querySelector<HTMLElement>('.hero');
+    const overHero = () => !!hero && P.y < hero.getBoundingClientRect().bottom;
     const motionOn = () => root.dataset.motion !== 'off';
 
     const resize = () => {
@@ -127,8 +134,11 @@
       g.uniform2f(U.r, W, H); g.uniform1f(U.t, t); g.uniform1f(U.K, K);
       g.uniform1f(U.scroll, window.scrollY * K);
       g.uniform3f(U.m, L.x * K, H - L.y * K, mode ? z : 0);
-      g.uniform1f(U.R, Math.min(GLASS.radius, window.innerWidth * 0.3) * K);
-      g.uniform1f(U.kk, 1 - 1 / GLASS.zoom); g.uniform1f(U.pw, 1 + GLASS.edge * 1.6); g.uniform1f(U.mv, GLASS.ripple);
+      g.uniform1f(U.R, Math.min(mix(QUIET.radius, GLASS.radius, s), window.innerWidth * 0.3) * K);
+      g.uniform1f(U.kk, 1 - 1 / mix(QUIET.zoom, GLASS.zoom, s)); g.uniform1f(U.pw, 1 + GLASS.edge * 1.6);
+      g.uniform1f(U.mv, mix(QUIET.ripple, GLASS.ripple, s));
+      const k = mix(QUIET.tint, 1, s);
+      g.uniform3f(U.C1, mix(C0[0], C1[0], k), mix(C0[1], C1[1], k), mix(C0[2], C1[2], k));
       g.uniform1f(U.mode, mode);
       g.drawArrays(g.TRIANGLES, 0, 3);
     };
@@ -143,6 +153,8 @@
         L.x += (P.x - L.x) * ease; L.y += (P.y - L.y) * ease;
         z += ((inside ? 1 : 0) - z) * (1 - Math.exp(-dt * GROW));
         if (!inside && z < 0.002) z = 0;
+        if (z < 0.02) s = overHero() ? 1 : 0; // a new glass starts at the right strength
+        else s += ((overHero() ? 1 : 0) - s) * (1 - Math.exp(-dt * 3));
       } else { z = 0; }
       if (still) {
         g.bindFramebuffer(g.FRAMEBUFFER, fb); g.bindTexture(g.TEXTURE_2D, null);

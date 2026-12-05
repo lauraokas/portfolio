@@ -71,10 +71,9 @@
 
   /* layout */
   --content-width: 68rem;
-  --header-height: calc(44px + 1.25rem); /* the sticky menu bar: 44px links plus 0.625rem above and below */
+  --header-height: calc(44px + 1.25rem); /* the sticky menu bar: 44px links plus 0.625rem above and below (the menu script replaces it with the measured height) */
   --radius: 0.5rem;
 }
-
 :root[data-accent="lime"] {
   --color-accent: var(--lime);
 }

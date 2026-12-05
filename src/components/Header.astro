@@ -44,7 +44,14 @@ const startCol = first.lastIndexOf('A') + 1 - last.indexOf('A'); // 1-based colu
     const update = () => { header.dataset.scrolled = String(window.scrollY > 4); };
     window.addEventListener('scroll', update, { passive: true });
     update();
+    // If the menu ever wraps onto two rows (very narrow screens, large text), the bar is taller.
+    // Its real height goes into --header-height, which jump links (scroll-padding) and the
+    // sticky labels use to stay clear of the bar. Without JavaScript the token's default is used.
+    new ResizeObserver(() => {
+      document.documentElement.style.setProperty('--header-height', `${header.offsetHeight}px`);
+    }).observe(header);
   }
+
 </script>
 
 <style>
@@ -90,8 +97,9 @@ const startCol = first.lastIndexOf('A') + 1 - last.indexOf('A'); // 1-based colu
     margin-right: -0.12em; /* the spacing after the last letter would push the word off-centre */
   }
   /* The hover/focus highlighter is the shared .marker style in global.css. */
+
   /* Very narrow phones: tighter gaps so the menu stays on one row beside the name. */
-  @media (max-width: 22rem) {
+  @media (max-width: 23rem) {
     .bar, ul { column-gap: var(--space-m); }
     nav a { letter-spacing: 0.08em; margin-right: -0.08em; }
   }

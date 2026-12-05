@@ -7,5 +7,6 @@ const year = new Date().getFullYear();
 </footer>
 
 <style>
-  footer { padding-block: var(--space-xl) var(--space-l); }
+  /* Extra space at the bottom so the fixed Motion switch never covers the footer text. */
+  footer { padding-block: var(--space-xl) calc(var(--space-l) + 3.5rem); }
 </style>
