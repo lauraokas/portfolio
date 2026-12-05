@@ -22,7 +22,7 @@ const meta = [String(year), kind, lead, ...tags].filter(Boolean); // each tag ge
 
 <BaseLayout title={`${title} — Laura Okas`} description={summary}>
   <article class="project-page">
-    <p class="back"><a href="/#work">← All work</a></p>
+    <p class="back"><a class="marker" href="/#work"><span aria-hidden="true">←</span> All work</a></p>
     <h1>{title}</h1>
     <p class="meta">
       {meta.map((m) => <><span>{m}</span>{' '}</>)}
@@ -163,7 +163,15 @@ const meta = [String(year), kind, lead, ...tags].filter(Boolean); // each tag ge
 
 <style>
   .project-page { max-width: 46rem; margin-inline: auto; padding-block: var(--space-l) var(--space-xl); }
+  /* "← All work" is navigation, like the menu and SCROLL, so it looks like them: small grey
+     capitals with the marker highlighter on hover/focus (no underline; underlines are for links inside text). */
   .back { margin: 0 0 var(--space-l); }
+  .back a {
+    display: inline-flex; align-items: center; gap: 0.35em; min-height: 44px;
+    color: var(--color-text-muted); text-decoration: none;
+    font-size: 0.85rem; font-weight: var(--weight-ui); letter-spacing: 0.14em; text-transform: uppercase;
+  }
+  .back a:hover, .back a:focus-visible { color: var(--color-text); }
   h1 {
     margin: 0 0 var(--space-m);
     font-size: clamp(2.2rem, 5vw, 3.6rem);
@@ -307,10 +315,10 @@ const meta = [String(year), kind, lead, ...tags].filter(Boolean); // each tag ge
 .prose .brief { width: 100%; max-width: 15rem; margin: 0 auto; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2); }
 .prose .b-svg { display: block; width: 100%; height: auto; }
 .prose .b-more { margin: 0.6rem auto 0; max-width: 38rem; text-align: center; font-size: 1rem; }
-.prose .b-more summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; text-decoration: underline; text-underline-offset: 0.2em; }
+.prose .b-more summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; } /* the text is .link-text: underline that grows into the highlighter */
 .prose .b-more summary::before { content: '+'; content: '+' / ''; margin-right: 0.4rem; text-decoration: none; }
 .prose .b-more[open] summary::before { content: '\2212'; content: '\2212' / ''; }
-.prose .b-more summary:focus-visible { outline: 3px solid #111; outline-offset: 2px; }
+.prose .b-more summary:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
 .prose .b-text { text-align: left; line-height: 1.55; }
 .prose .b-text p { margin: 0 0 0.9em; }
 

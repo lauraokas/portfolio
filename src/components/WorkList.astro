@@ -32,6 +32,60 @@ const projects = (await getCollection('work', ({ data }) => !data.draft))
   }
 </ul>
 
+<script>
+  // Highlighter for the project titles: one marker stroke per line of the title, each a little
+  // tilted with rounded ends, swept in one after another on hover or keyboard focus.
+  // The strokes are measured when they are needed, so they always fit the title as it wraps.
+  document.querySelectorAll('.projects').forEach((list) => list.classList.add('hl-js'));
+  const rises = [0.12, 0.06, 0.1]; // how much each stroke climbs, as a share of the line height
+
+  function show(row: HTMLElement) {
+    const a = row.querySelector<HTMLElement>('h3 a');
+    if (!a) return;
+    row.querySelectorAll('.hl-mark').forEach((m) => m.remove());
+    const box = row.getBoundingClientRect();
+    // One rectangle per line of the title (the arrow is included in the last one).
+    const lines: DOMRect[] = [];
+    for (const r of a.getClientRects()) {
+      const same = lines.find((l) => Math.abs(l.top - r.top) < r.height / 2);
+      if (same) { same.x = Math.min(same.x, r.x); same.width = Math.max(same.right, r.right) - same.x; }
+      else lines.push(DOMRect.fromRect(r));
+    }
+    lines.forEach((r, i) => {
+      const m = document.createElement('span');
+      m.className = 'hl-mark';
+      const pad = r.height * 0.08;
+      Object.assign(m.style, {
+        left: `${r.left - box.left - pad}px`,
+        top: `${r.top - box.top + r.height * 0.5}px`,
+        width: `${r.width + pad * 2}px`,
+        height: `${r.height * 0.36}px`,
+      });
+      // A small fixed rise (not a fixed angle), so long lines don't climb too far.
+      const rise = r.height * rises[i % rises.length];
+      m.style.setProperty('--tilt', `${(-Math.atan2(rise, r.width) * 180) / Math.PI}deg`);
+      m.style.setProperty('--delay', `${i * 0.3}s`);
+      row.appendChild(m);
+    });
+    void row.offsetWidth; // let the browser see the start position, so the sweep animates
+    row.querySelectorAll('.hl-mark').forEach((m) => m.classList.add('on'));
+  }
+  function hide(row: HTMLElement) {
+    row.querySelectorAll<HTMLElement>('.hl-mark').forEach((m) => {
+      m.style.setProperty('--delay', '0s');
+      m.classList.remove('on');
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>('.project').forEach((row) => {
+    const a = row.querySelector('h3 a');
+    row.addEventListener('pointerenter', () => show(row));
+    row.addEventListener('pointerleave', () => { if (document.activeElement !== a || !a?.matches(':focus-visible')) hide(row); });
+    a?.addEventListener('focus', () => { if (a.matches(':focus-visible')) show(row); });
+    a?.addEventListener('blur', () => { if (!row.matches(':hover')) hide(row); });
+  });
+</script>
+
 <style>
   .projects { list-style: none; margin: 0; padding: 0; }
   .project { position: relative; padding-block: 1.6rem; border-top: 1px solid var(--color-border); }
@@ -51,11 +105,34 @@ const projects = (await getCollection('work', ({ data }) => !data.draft))
   .project h3 .last::after { content: '\2192'; content: '\2192' / ''; display: inline-block; margin-left: 0.4em; font-weight: 300; }
 
   /* The whole row is one link: the link text is the title, and its box is stretched over the row. */
-  .project h3 a { color: inherit; text-decoration: none; }
+  /* Highlighter on hover and keyboard focus, the same signal as the menu links ("you can click this").
+     A grey marker stroke runs behind the lower part of the title; on a title that wraps it
+     marks the first line, then carries on along the next, like marking a sentence in a transcript.
+     Text on the stroke: 12.6:1. With motion off it appears at once. */
+  .project h3 a {
+    color: inherit; text-decoration: none;
+    background-image: linear-gradient(var(--color-highlight), var(--color-highlight));
+    background-repeat: no-repeat;
+    background-position: 0 88%;
+    background-size: 0% 0.42em;
+    transition: background-size 0.6s cubic-bezier(0.3, 0.7, 0.3, 1);
+  }
+  .project:hover h3 a, .project h3 a:focus-visible { background-size: 100% 0.42em; }
+  /* With JavaScript, each line of the title gets its own hand-drawn-looking stroke instead
+     (slightly tilted, rounded ends, like the menu), drawn one line after another.
+     The straight stroke above stays only as the fallback without JavaScript. */
+  .hl-js .project { isolation: isolate; }
+  .hl-js .project h3 a { background-image: none; }
+  .project :global(.hl-mark) {
+    position: absolute; z-index: -1; pointer-events: none;
+    background: var(--color-highlight); border-radius: 0.25em 0.45em 0.3em 0.5em;
+    transform-origin: left center; transform: rotate(var(--tilt)) scaleX(0);
+    transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.3, 1) var(--delay);
+  }
+  .project :global(.hl-mark.on) { transform: rotate(var(--tilt)) scaleX(1); }
   .project h3 a::after { content: ''; position: absolute; inset: 0; }
   .project h3 a:focus-visible { outline: none; }
   .project h3 a:focus-visible::after { outline: 3px solid var(--color-focus); outline-offset: 2px; border-radius: 4px; }
-  .project:hover h3 a { text-decoration: underline; text-decoration-thickness: 0.06em; text-underline-offset: 0.15em; }
 
   .sum { margin: 0.7rem 0 0.5rem; max-width: 34rem; }
   .meta { margin: 0; display: flex; flex-wrap: wrap; gap: 0 0.6rem; color: var(--color-text-muted); font-size: 0.95rem; }

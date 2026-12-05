@@ -51,8 +51,11 @@ const { title, description = 'Portfolio' } = Astro.props;
     </script>
   </head>
   <body>
+    <!-- Skip link: the first thing the Tab key reaches. It stays hidden until focused,
+         then lets keyboard users jump past the menu to the page content (WCAG 2.4.1). -->
+    <a class="skip-link" href="#main">Skip to content</a>
     <Header />
-    <main class="container">
+    <main id="main" class="container" tabindex="-1">
       <slot />
     </main>
     <Footer />

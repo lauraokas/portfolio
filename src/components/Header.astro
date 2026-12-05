@@ -19,7 +19,7 @@ const startCol = first.lastIndexOf('A') + 1 - last.indexOf('A'); // 1-based colu
   <!-- The real name is the (visually hidden) link text; the drawn letters are decoration. -->
   <a href="/" class="name">
     <span class="visually-hidden">Laura Okas</span>
-    <span class="lockup" aria-hidden="true">
+    <span class="lockup" aria-hidden="true" style={`--okas: ${startCol}`}>
       {first.map((c, i) => <i style={`grid-area: 1 / ${i + 1}`}>{c}</i>)}
       {last.map((c, i) => <i style={`grid-area: 2 / ${startCol + i}`}>{c}</i>)}
     </span>
@@ -27,7 +27,7 @@ const startCol = first.lastIndexOf('A') + 1 - last.indexOf('A'); // 1-based colu
   <div class="right">
     <nav aria-label="Main">
       <ul>
-        {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+        {links.map((l) => <li><a class="marker" href={l.href}>{l.label}</a></li>)}
       </ul>
     </nav>
     <!-- Dark mode is switched off for the first version (the owner's diagrams need a light page).
@@ -38,35 +38,34 @@ const startCol = first.lastIndexOf('A') + 1 - last.indexOf('A'); // 1-based colu
 <style>
   .bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-s) var(--space-l); padding-block: var(--space-m); }
   .name { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-text); text-decoration: none; }
-  .name:hover .lockup { opacity: 0.65; }
-  .lockup { display: grid; grid-auto-columns: 0.95em; grid-auto-rows: 1.05em; font-size: 0.95rem; line-height: 1.05em; font-weight: var(--weight-ui); }
+  .lockup { display: grid; grid-auto-columns: 0.95em; grid-auto-rows: 1.05em; font-size: 0.95rem; line-height: 1.05em; font-weight: var(--weight-ui); isolation: isolate; }
+  /* Highlighter for the name (it links to the home page): one marker stroke under LAURA,
+     then one under OKAS, like the menu. The strokes are extra cells of the letter grid. */
+  .lockup::before, .lockup::after {
+    content: ''; z-index: -1; align-self: center; height: 0.62em; margin-inline: -0.12em;
+    background: var(--color-highlight); border-radius: 0.2em 0.35em 0.25em 0.4em;
+    transform-origin: left center; transform: translateY(20%) scaleX(0) rotate(-1.5deg);
+    transition: transform 0.28s cubic-bezier(0.3, 0.7, 0.3, 1);
+  }
+  .lockup::before { grid-row: 1; grid-column: 1 / span 5; }
+  .lockup::after { grid-row: 2; grid-column: var(--okas) / span 4; transition-delay: 0.12s; }
+  .name:hover .lockup::before, .name:hover .lockup::after,
+  .name:focus-visible .lockup::before, .name:focus-visible .lockup::after { transform: translateY(20%) scaleX(1) rotate(-1.5deg); }
   .lockup i { font-style: normal; text-align: center; }
   .right { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-s) var(--space-l); }
   ul { display: flex; flex-wrap: wrap; gap: var(--space-s) var(--space-l); list-style: none; margin: 0; padding: 0; }
   /* Menu links: small spaced capitals, made with CSS so screen readers still read
      "About", not "A-B-O-U-T". Extra letter spacing keeps capitals from crowding. */
   nav a {
-    position: relative; isolation: isolate;
     display: inline-flex; align-items: center; min-height: 44px;
     color: var(--color-text); text-decoration: none;
     font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.12em;
     margin-right: -0.12em; /* the spacing after the last letter would push the word off-centre */
   }
-  /* Highlighter: on hover or keyboard focus a grey marker stroke sweeps in from the
-     left behind the lower part of the word, like highlighting a quote in a transcript.
-     It changes shape, not only colour, and the focus ring stays as well.
-     With motion off the global rule removes the transition, so it appears at once. */
-  nav a::before {
-    content: ''; position: absolute; z-index: -1;
-    left: -0.3em; right: -0.18em; top: 50%; height: 0.62em; transform: translateY(-10%) scaleX(0) rotate(-1.2deg);
-    background: var(--color-highlight); border-radius: 0.2em 0.35em 0.25em 0.4em;
-    transform-origin: left center;
-    transition: transform 0.28s cubic-bezier(0.3, 0.7, 0.3, 1);
-  }
+  /* The hover/focus highlighter is the shared .marker style in global.css. */
   /* Very narrow phones: tighter gaps so the menu stays on one row beside the name. */
   @media (max-width: 22rem) {
     .bar, ul { column-gap: var(--space-m); }
     nav a { letter-spacing: 0.08em; margin-right: -0.08em; }
   }
-  nav a:hover::before, nav a:focus-visible::before { transform: translateY(-10%) scaleX(1) rotate(-1.2deg); }
 </style>

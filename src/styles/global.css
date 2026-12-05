@@ -31,7 +31,48 @@ a {
   text-decoration-thickness: 0.08em;
   text-underline-offset: 0.2em;
 }
-a:hover { text-decoration-thickness: 0.16em; }
+/* Marker: the highlighter for small capital-letter controls (menu links, Scroll, Motion).
+   On hover or keyboard focus a grey marker stroke sweeps in from the left behind the lower
+   part of the word, slightly tilted with rounded ends, like highlighting a quote in a transcript.
+   It changes shape, not only colour, and the focus ring stays as well.
+   With motion off the global rule removes the transition, so it appears at once. */
+.marker { position: relative; isolation: isolate; }
+.marker::before {
+  content: ''; position: absolute; z-index: -1;
+  left: -0.3em; right: -0.18em; top: 50%; height: 0.62em;
+  transform: translateY(-10%) scaleX(0) rotate(-1.2deg);
+  background: var(--color-highlight); border-radius: 0.2em 0.35em 0.25em 0.4em;
+  transform-origin: left center;
+  transition: transform 0.28s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.marker:hover::before, .marker:focus-visible::before { transform: translateY(-10%) scaleX(1) rotate(-1.2deg); }
+
+/* Text links: on hover or keyboard focus the underline grows upwards into the same grey
+   marker stroke as the menu and project titles ("you can click this").
+   The underline is drawn as a thin background line so the stroke can grow out of it;
+   a link that wraps gets its own underline and stroke on every line (box-decoration-break).
+   Text on the stroke: 12.6:1. With motion off the stroke appears at once.
+   Not for links that have their own style: the menu, the corner name, project titles, Scroll.
+   `.link-text` gives the same look to text inside other controls (the "Show the full text" disclosure). */
+a:where(:not(nav a, .name, .project a, .scroll, .marker)), .link-text {
+  text-decoration: none;
+  background-image:
+    linear-gradient(currentColor, currentColor),
+    linear-gradient(var(--color-highlight), var(--color-highlight));
+  background-repeat: no-repeat;
+  background-position: 0 calc(100% - 0.04em), 0 100%;
+  background-size: 100% 0.08em, 100% 0;
+  background-origin: content-box; /* padded links (CV contacts) keep the line under the text */
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  border-radius: 0.15em;
+  transition: background-size 0.35s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+a:where(:not(nav a, .name, .project a, .scroll, .marker)):hover,
+a:where(:not(nav a, .name, .project a, .scroll, .marker)):focus-visible,
+:hover > .link-text, :focus-visible > .link-text {
+  background-size: 100% 0.08em, 100% 0.85em;
+}
 img { max-width: 100%; height: auto; display: block; }
 
 .container {
@@ -91,3 +132,13 @@ img { max-width: 100%; height: auto; display: block; }
 /* Labels type themselves, with the same kind of caret as the hero. The script widens the label one whole letter at a time. */
 .rv-type { width: 0; overflow: hidden; white-space: nowrap; box-shadow: 2px 0 0 currentColor; animation: rv-caret 1s steps(1) infinite; }
 @keyframes rv-caret { 50% { box-shadow: 2px 0 0 transparent; } }
+
+/* Skip link: off screen until it receives keyboard focus, then shown at the top left
+   on a white card above everything else. */
+.skip-link {
+  position: absolute; left: var(--space-m); top: var(--space-s); z-index: 10;
+  padding: 0.6rem 0.9rem; background-color: var(--color-surface); color: var(--color-text);
+  transform: translateY(-200%);
+}
+.skip-link:focus { transform: none; }
+main:focus { outline: none; } /* the skip link moves focus here; no ring around the whole page */
