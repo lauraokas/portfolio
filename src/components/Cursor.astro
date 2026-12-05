@@ -1,0 +1,115 @@
+---
+// Circle pointer: a small dot exactly at the pointer and a ring that follows it smoothly.
+// Over anything clickable (links, buttons, the disclosure) the ring grows. Over a case study it shows →,
+// over a link that leaves the site ↗ (the same information is in the link text, so nothing depends on it).
+// Only for a mouse or trackpad: touch screens never see it, and the normal system pointer
+// is hidden only after the first mouse movement, so without JavaScript nothing changes.
+// White drawn in "difference" blend mode shows dark on the light page and light on dark
+// photos, so the pointer stays visible on any background.
+// With motion off the ring sits on the dot without the smooth follow and grows at once.
+---
+
+<div class="cursor" aria-hidden="true">
+  <span class="ring">
+    <span class="shape">
+      <!-- Shown inside the grown ring: → over a case study, ↗ over a link that leaves the site. -->
+      <svg class="arrow to-case" viewBox="0 0 20 20"><path d="M3 10h13M11 5l5 5-5 5" /></svg>
+      <svg class="arrow to-out" viewBox="0 0 20 20"><path d="M5 15L15 5M7 5h8v8" /></svg>
+    </span>
+  </span>
+  <span class="dot"></span>
+</div>
+
+<script>
+  const root = document.documentElement;
+  const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const box = document.querySelector<HTMLElement>('.cursor');
+  const ring = box?.querySelector<HTMLElement>('.ring');
+  const dot = box?.querySelector<HTMLElement>('.dot');
+
+  if (box && ring && dot) {
+    let x = -100, y = -100, rx = -100, ry = -100, running = false;
+    const clickable = 'a, button, summary, [role="button"]';
+
+    const frame = () => {
+      const follow = root.dataset.motion === 'off' ? 1 : 0.2; // share of the distance closed each frame
+      rx += (x - rx) * follow;
+      ry += (y - ry) * follow;
+      ring.style.transform = `translate(${rx}px, ${ry}px)`;
+      if (Math.abs(x - rx) > 0.1 || Math.abs(y - ry) > 0.1) requestAnimationFrame(frame);
+      else running = false; // stop when the ring has caught up, so nothing runs while the mouse is still
+    };
+
+    // Decide the pointer's look from whatever is under it.
+    const update = (target: Element | null) => {
+      const hit = target?.closest?.(clickable) as HTMLAnchorElement | null;
+      box.classList.toggle('over-link', !!hit);
+      const isLink = hit?.tagName === 'A';
+      box.classList.toggle('to-case', !!(isLink && hit.closest('.project')));
+      box.classList.toggle('to-out', !!(isLink && /^https?:$/.test(hit.protocol) && hit.host !== location.host));
+    };
+
+    window.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' || !fine.matches) return;
+      if (!root.classList.contains('has-cursor')) { root.classList.add('has-cursor'); rx = e.clientX; ry = e.clientY; }
+      x = e.clientX; y = e.clientY;
+      dot.style.transform = `translate(${x}px, ${y}px)`;
+      box.classList.remove('away');
+      update(e.target as Element | null);
+      if (!running) { running = true; requestAnimationFrame(frame); }
+    }, { passive: true });
+
+    // Scrolling moves the page under a still mouse without any pointer event,
+    // so check again what is under the pointer (at most once per frame).
+    let checking = false;
+    window.addEventListener('scroll', () => {
+      if (checking || !root.classList.contains('has-cursor')) return;
+      checking = true;
+      requestAnimationFrame(() => { checking = false; update(document.elementFromPoint(x, y)); });
+    }, { passive: true });
+    document.addEventListener('pointerleave', () => box.classList.add('away'));
+    window.addEventListener('pointerdown', () => box.classList.add('pressed'));
+    window.addEventListener('pointerup', () => box.classList.remove('pressed'));
+    // A touch or pen brings the normal pointer back.
+    window.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') root.classList.remove('has-cursor'); });
+  }
+</script>
+
+<style>
+  .cursor { display: none; }
+  :global(html.has-cursor), :global(html.has-cursor *) { cursor: none !important; }
+  :global(html.has-cursor) .cursor { display: block; }
+  .ring, .dot { position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none; }
+  .dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--color-cursor); mix-blend-mode: difference; }
+  /* The ring is only the moving point; its visible shape is a child, so the shape can tilt
+     around its own centre without being thrown off the pointer. */
+  .ring { width: 0; height: 0; mix-blend-mode: difference; }
+  .shape {
+    position: absolute; left: 0; top: 0;
+    width: 34px; height: 34px; margin: -17px 0 0 -17px;
+    border: 1.5px solid var(--color-cursor); border-radius: 17px;
+    transition: width 0.3s cubic-bezier(0.3, 0.7, 0.3, 1), height 0.3s cubic-bezier(0.3, 0.7, 0.3, 1),
+      margin 0.3s cubic-bezier(0.3, 0.7, 0.3, 1), border-radius 0.3s ease,
+      background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+  }
+  /* Over something clickable the ring grows, like a lens over it. */
+  .over-link .shape { width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 29px; }
+  .arrow {
+    position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px;
+    fill: none; stroke: var(--color-cursor); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+    opacity: 0; transform: scale(0.6); transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.3, 0.7, 0.3, 1);
+  }
+  .to-case .to-case, .to-out .to-out { opacity: 1; transform: none; }
+  /* While an arrow shows, the circle is a solid dark disc with a light arrow (normal blend),
+     so the arrow reads clearly over any text: page colour on text colour, about 17:1. */
+  .to-case .ring, .to-out .ring { mix-blend-mode: normal; }
+  .to-case .shape, .to-out .shape { width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 18px; background-color: var(--color-text); border-color: var(--color-text); }
+  .to-case .arrow, .to-out .arrow { width: 18px; height: 18px; margin: -9px 0 0 -9px; stroke: var(--color-bg); stroke-width: 1.8; }
+  /* The dot steps aside while an arrow shows, so the two do not overlap. */
+  .dot { transition: opacity 0.15s ease; }
+  .to-case .dot, .to-out .dot { opacity: 0; }
+  .pressed .shape { width: 26px; height: 26px; margin: -13px 0 0 -13px; }
+  .over-link.pressed .shape { width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 25px; }
+  .to-case.pressed .shape, .to-out.pressed .shape { width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 15px; }
+  .away .ring, .away .dot { opacity: 0; }
+</style>
