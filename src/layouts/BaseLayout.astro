@@ -2,6 +2,7 @@
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Cursor from '../components/Cursor.astro';
+import Backdrop from '../components/Backdrop.astro';
 import '@fontsource/atkinson-hyperlegible-next/300.css'; // large display text
 import '@fontsource/atkinson-hyperlegible-next/400.css'; // body text
 import '@fontsource/atkinson-hyperlegible-next/500.css'; // buttons, corner name
@@ -55,6 +56,7 @@ const { title, description = 'Portfolio' } = Astro.props;
     <!-- Skip link: the first thing the Tab key reaches. It stays hidden until focused,
          then lets keyboard users jump past the menu to the page content (WCAG 2.4.1). -->
     <a class="skip-link" href="#main">Skip to content</a>
+    <Backdrop />
     <Header />
     <main id="main" class="container" tabindex="-1">
       <slot />

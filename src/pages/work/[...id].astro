@@ -231,6 +231,19 @@ const meta = [String(year), kind, lead, ...tags].filter(Boolean); // each tag ge
   --d-mint: #a9c9be; --d-slate: #7b8c99; --d-blue-mid: #3680c8; --d-blue-deep: #00467d; --d-grid: #dde1e6; --d-axis: #5b6270; --d-ink: #111111; --d-paper: #ffffff;
   background: var(--color-figure-panel); color: var(--d-ink); border-radius: 0.8rem; padding: var(--figure-pad); overflow-x: auto;
 }
+/* Diagrams have small text and fine gridlines: the contour background behind them is blurred
+   (still visible, softer) instead of covered. Everything else sits straight on the background. */
+.prose .dgwrap { position: relative; isolation: isolate; }
+/* The blur sits on a layer behind the diagram whose edges fade out over 2.5rem (a soft mask),
+   so there is no visible rectangle where the blur starts. */
+.prose .dgwrap::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  -webkit-backdrop-filter: var(--figure-blur, none); backdrop-filter: var(--figure-blur, none);
+  --fade: 2.5rem;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent), linear-gradient(to bottom, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent), linear-gradient(to bottom, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+}
 .prose .dgwrap:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
 .prose .dg { display: block; width: 100%; height: auto; min-width: var(--min, 40rem); }
 .prose .dg text { font-family: var(--font-body); fill: var(--d-ink); font-weight: 400; }

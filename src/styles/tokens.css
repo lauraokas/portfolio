@@ -26,7 +26,8 @@
 
   /* MODE: light (default) */
   color-scheme: light;
-  --color-figure-panel: transparent;    /* light mode: diagrams sit straight on the grey page (owner's request) */
+  --color-figure-panel: transparent;     /* light mode: figures sit straight on the page and its contour background (owner's request) */
+  --figure-blur: blur(3px);              /* behind diagrams with small text and gridlines: the background marks are softened, not hidden (owner's request) */
   --figure-pad: 0rem;
   --color-bg: #f4f4f2;                    /* page background: soft grey (owner's choice) */
   --color-surface: #ffffff;               /* cards, panels: lift off the grey page */
@@ -40,6 +41,8 @@
   --color-tier-2: #e6e6e1;                /* diagram fill, middle risk: text 15.1:1, muted text 5.5:1 */
   --color-tier-3: #d3d3cd;                /* diagram fill, highest risk: text 12.6:1, muted text 4.6:1 */
   --color-highlight: var(--color-tier-3); /* menu hover/focus marker: text on it 12.6:1 */
+  --color-backdrop-mark: #e2e2de;        /* background map marks, away from the glass: decorative, kept faint (1.2:1 on the page) */
+  --color-backdrop-mark-lens: #d4d4cf;   /* background marks under the glass; grey text on it still 4.6:1 */
   --color-cursor: #ffffff;                /* circle pointer, drawn in difference blend: shows near-black (18:1) on the page, light on dark photos */
   --shadow-browser: 0 1px 3px rgb(0 0 0 / 0.14), 0 10px 28px rgb(0 0 0 / 0.08); /* soft shadow around browser-framed screenshots */
 
