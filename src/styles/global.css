@@ -59,3 +59,12 @@ img { max-width: 100%; height: auto; display: block; }
 }
 
 :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; border-radius: 2px; }
+
+/* Motion switch: when the visitor turns motion off, nothing on the site moves. */
+:root[data-motion='off'] *,
+:root[data-motion='off'] *::before,
+:root[data-motion='off'] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}

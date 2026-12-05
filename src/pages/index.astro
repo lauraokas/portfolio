@@ -5,7 +5,22 @@ import WorkList from '../components/WorkList.astro';
 
 <BaseLayout title="Laura Okas — Researcher and service designer" description="Portfolio of Laura Okas, a researcher and service designer: case studies in user research, co-design and service design.">
   <section class="hero" aria-labelledby="top">
-    <h1 id="top">Hi, I’m <strong>Laura Okas</strong>, a researcher and service designer.</h1>
+    <h1 id="top">Laura Okas</h1>
+    <!-- Screen readers and visitors without motion get the full line at once (.full).
+         With motion on, the keywords are typed one at a time, then the full line stays (.typed).
+         The invisible copy (.ghost) keeps the space for the full line, so nothing jumps. -->
+    <p class="roles">
+      <span class="visually-hidden">Research, service design, strategy and UX design</span>
+      <span class="stack" aria-hidden="true">
+        <span class="ghost">Research · Service design · Strategy · UX design</span>
+        <span class="full">Research · Service design · Strategy · UX design</span>
+        <span class="typed"><span class="txt"></span><span class="caret"></span></span>
+      </span>
+    </p>
+    <!-- A full-screen hero can look like the end of the page, so a small cue shows there is more below. -->
+    <!-- Motion on/off for the whole site (accessibility requirement). Shown only when JavaScript runs. -->
+    <button type="button" class="motion" aria-pressed="true" hidden>Motion<span class="state" aria-hidden="true"> on</span></button>
+    <a class="scroll" href="#about">Scroll<span class="visually-hidden"> to About</span> <span aria-hidden="true">↓</span></a>
   </section>
 
   <section id="about" class="about" aria-labelledby="about-h">
@@ -74,18 +89,134 @@ import WorkList from '../components/WorkList.astro';
   </section>
 </BaseLayout>
 
-<style>
-  .hero { padding-block: clamp(4rem, 14vw, 10rem); }
-  /* Light display weight; only the name is heavier. Keep the sentence on balanced lines. */
-  h1 {
-    max-width: 14em;
-    margin: 0;
-    font-size: clamp(2.4rem, 7.2vw, 6.6rem);
-    font-weight: var(--weight-light);
-    letter-spacing: -0.03em;
-    line-height: 1.08;
-    text-wrap: balance;
+<script>
+  // Typewriter for the keyword line. It types each keyword and deletes it, over and over,
+  // until motion is turned off; then the full line shows instead. It never runs when motion is off.
+  const roles = document.querySelector<HTMLElement>('.roles');
+  const txt = roles?.querySelector<HTMLElement>('.txt');
+  const words = ['Research', 'Service design', 'Strategy', 'UX design'];
+  let run_id = 0; // each start gets a new number; an old loop sees the change and ends
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const motionOn = () => document.documentElement.dataset.motion !== 'off';
+
+  function stop() {
+    run_id++;
+    roles?.classList.remove('is-typing'); // shows the full line straight away
   }
+
+  async function run() {
+    const id = ++run_id;
+    const alive = () => id === run_id;
+    roles!.classList.add('is-typing');
+    txt!.textContent = '';
+    await wait(400);
+    for (let n = 0; alive(); n = (n + 1) % words.length) {
+      const w = words[n];
+      for (let i = 1; i <= w.length && alive(); i++) { txt!.textContent = w.slice(0, i); await wait(75); }
+      await wait(1400);
+      for (let i = w.length - 1; i >= 0 && alive(); i--) { txt!.textContent = w.slice(0, i); await wait(35); }
+      await wait(300);
+    }
+  }
+
+  if (roles && txt && motionOn()) run();
+
+  // The Motion switch: turns all movement on the site on or off and remembers it on this device.
+  const button = document.querySelector<HTMLButtonElement>('.motion');
+  if (button) {
+    const root = document.documentElement;
+    const show = () => {
+      const on = motionOn();
+      button.setAttribute('aria-pressed', String(on));
+      button.querySelector('.state')!.textContent = on ? ' on' : ' off';
+    };
+    button.hidden = false;
+    show();
+    button.addEventListener('click', () => {
+      const next = motionOn() ? 'off' : 'on';
+      root.dataset.motion = next;
+      try { localStorage.setItem('motion', next); } catch (e) {}
+      show();
+      if (next === 'off') stop(); else if (roles && txt) run();
+    });
+  }
+</script>
+
+<style>
+  /* The hero fills the first screen on every device. The menu floats over its top edge
+     (only on the home page), so the name sentence and the menu share that one screen.
+     svh = the screen height with the phone browser's address bar showing. */
+  :global(body:has(.hero) > header) { position: absolute; top: 0; left: 0; right: 0; z-index: 1; }
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: 6rem 10rem; /* a little above the true centre, which looks centred to the eye */
+  }
+  .scroll {
+    position: absolute;
+    left: 0;
+    bottom: var(--space-l);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+    font-weight: var(--weight-ui);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  .scroll:hover { color: var(--color-text); text-decoration: underline; }
+  .motion {
+    position: absolute;
+    right: 0;
+    bottom: var(--space-l);
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    color: var(--color-text-muted);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: var(--weight-ui);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .motion:hover { color: var(--color-text); text-decoration: underline; }
+  .motion[hidden] { display: none; }
+  /* The name in semi-bold; the keywords below in the light display weight. */
+  h1 {
+    margin: 0;
+    font-size: clamp(3rem, 12vw, 8rem);
+    font-weight: var(--weight-heading);
+    letter-spacing: -0.035em;
+    line-height: 1;
+  }
+  .roles {
+    margin: 0.4em 0 0;
+    max-width: 22em;
+    font-size: clamp(1.5rem, 4.4vw, 3rem);
+    font-weight: var(--weight-light);
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  /* All three copies sit in the same grid cell; the ghost decides the height. */
+  .stack { display: grid; }
+  .stack > * { grid-area: 1 / 1; }
+  .ghost { visibility: hidden; }
+  .typed { display: none; }
+  /* Typing only runs when JavaScript has started it (.is-typing) and motion is on. */
+  .roles.is-typing .full { display: none; }
+  .roles.is-typing .typed { display: block; }
+  .caret { display: inline-block; width: 0.06em; height: 0.9em; margin-left: 0.06em; vertical-align: -0.08em; background: currentColor; }
+  .roles.is-typing .caret { animation: blink 1s steps(1) infinite; } /* one blink per second: far below 3 flashes a second */
+  @keyframes blink { 50% { opacity: 0; } }
 
   .about,
   .work,

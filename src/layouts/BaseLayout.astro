@@ -38,6 +38,15 @@ const { title, description = 'Portfolio' } = Astro.props;
           try { sessionStorage.setItem('accent', accent); } catch (e) {}
         }
         root.setAttribute('data-accent', accent);
+
+        // Motion: the visitor's own choice (the Motion switch in the menu) wins;
+        // otherwise follow the device's "reduce motion" setting.
+        var motion = null;
+        try { motion = localStorage.getItem('motion'); } catch (e) {}
+        if (motion !== 'on' && motion !== 'off') {
+          motion = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'on';
+        }
+        root.setAttribute('data-motion', motion);
       })();
     </script>
   </head>
