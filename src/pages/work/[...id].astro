@@ -357,6 +357,13 @@ const html = project.rendered?.html ? sectionize(project.rendered.html) : null;
 .prose .dg .tt { font-size: 22px; fill: #3d4f58; }
 .prose .dg .tn { font-size: 28px; fill: #3d4f58; }
 .prose .dg .tn2 { font-size: 25px; fill: #3d4f58; }
+/* Labels at the line ends (instead of a legend), in the line's own colour, semi-bold.
+   Colours follow the trust Venn: its indigo as is, a green very close to its green, and the most golden yellow
+   a thin line can have and still be seen (3:1+). Only the label text is a slightly darker shade (4.5:1+). */
+.prose .dg .tlab { font-weight: var(--weight-strong); }
+/* A soft outline in the colour of the band behind, so a line passing behind a label never cuts through it. */
+.prose .dg .halo { paint-order: stroke; stroke-width: 12px; stroke-linejoin: round; }
+.prose .narrow .dg .halo { stroke-width: 18px; } /* the phone version is drawn smaller */
 .prose .dg .tg { fill: none; stroke: #c1cdd5; stroke-width: 1px; vector-effect: non-scaling-stroke; }
 .prose .dg .tq { fill: none; stroke: #3d4f58; stroke-opacity: 0.45; stroke-width: 1px; vector-effect: non-scaling-stroke; }
 .prose .dg .tl { fill: none; stroke-width: var(--sw); stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
