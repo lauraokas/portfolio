@@ -142,6 +142,94 @@ import WorkList from '../components/WorkList.astro';
   }
 </script>
 
+<script>
+  // Scroll reveal ("drawn and typed"): as each part of the page reaches the screen,
+  // the section line draws across, the small label types itself, and the content follows:
+  // the portrait is uncovered from left to right, paragraphs appear, and Work and CV rows
+  // draw their line and appear one after another. Everything plays once.
+  // Content first: the page is complete in the HTML. Only parts still below the screen are
+  // prepared, only with motion on, and every class is removed again afterwards.
+  if (document.documentElement.dataset.motion !== 'off') {
+    type Kind = 'section' | 'row' | 'show' | 'wipe';
+    const parts: [Element, Kind][] = [];
+    const add = (sel: string, kind: Kind) => document.querySelectorAll(sel).forEach((el) => parts.push([el, kind]));
+    add('.about, .work, .cv', 'section');
+    add('.portrait', 'wipe');
+    add('.copy p, .cv h3, .cv-langs li, .cv-skills > div, .cv-contact li', 'show');
+    add('.project, .cv-list li', 'row');
+    const prepared = new Map<Element, Kind>();
+
+    for (const [el, kind] of parts) {
+      if (el.getBoundingClientRect().top < window.innerHeight) continue; // on screen or above: leave it
+      const cs = getComputedStyle(el);
+      if ((kind === 'section' || kind === 'row') && parseFloat(cs.borderTopWidth) > 0) {
+        (el as HTMLElement).style.setProperty('--rv-line', cs.borderTopColor);
+        el.classList.add('rv-line');
+      }
+      if (kind === 'row' || kind === 'show') el.classList.add('rv-show');
+      if (kind === 'wipe') el.classList.add('rv-wipe');
+      if (kind === 'section') {
+        const h = el.querySelector<HTMLElement>(':scope > h2');
+        if (h && h.textContent) {
+          h.classList.add('rv-type');
+        }
+      }
+      prepared.set(el, kind);
+    }
+
+    // Type a label: widen it to the exact width of its first 1, 2, 3… letters, 140 ms apart.
+    const typeLabel = (h: HTMLElement, start: number) => {
+      const text = h.firstChild;
+      if (!text || text.nodeType !== Node.TEXT_NODE) return;
+      const n = (text.textContent ?? '').length;
+      const range = document.createRange();
+      for (let k = 1; k <= n; k++) {
+        setTimeout(() => {
+          range.setStart(text, 0);
+          range.setEnd(text, k);
+          h.style.width = `${Math.floor(range.getBoundingClientRect().width)}px`;
+        }, start + (k - 1) * 140);
+      }
+    };
+    const done = (el: Element, delay: number) =>
+      setTimeout(() => {
+        for (const x of [el, ...el.querySelectorAll(':scope > h2')]) {
+          x.classList.remove('rv-line', 'rv-show', 'rv-wipe', 'rv-type', 'rv-in');
+          for (const v of ['--rv-line', '--rv-d', 'width']) (x as HTMLElement).style.removeProperty(v);
+        }
+      }, delay + 3200);
+
+    // A part starts when its top has moved a quarter of the way up the screen,
+    // where the eye already is, not the moment it peeks in at the bottom edge.
+    // (A scroll check, because the preview's frame ignores observer margins.)
+    const waiting = [...prepared.keys()];
+    let queued = false;
+    const check = () => {
+      queued = false;
+      const line = window.innerHeight * 0.75;
+      const arriving = waiting.filter((el) => el.getBoundingClientRect().top < line);
+      // Parts that arrive together appear one after another, top to bottom.
+      arriving.forEach((el, j) => {
+        waiting.splice(waiting.indexOf(el), 1);
+        const delay = j * 180;
+        [el, ...el.querySelectorAll(':scope > h2.rv-type')].forEach((x) => {
+          (x as HTMLElement).style.setProperty('--rv-d', `${delay}ms`);
+          x.classList.add('rv-in');
+        });
+        const h = el.querySelector<HTMLElement>(':scope > h2.rv-type');
+        if (h) typeLabel(h, delay + 500);
+        done(el, delay);
+      });
+      if (!waiting.length) window.removeEventListener('scroll', onScroll);
+    };
+    const onScroll = () => {
+      if (!queued) { queued = true; requestAnimationFrame(check); }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    check();
+  }
+</script>
+
 <style>
   /* The hero fills the first screen on every device. The menu floats over its top edge
      (only on the home page), so the name sentence and the menu share that one screen.
@@ -248,6 +336,15 @@ import WorkList from '../components/WorkList.astro';
     .about,
     .work,
     .cv { grid-template-columns: 14rem minmax(0, 1fr); gap: var(--space-l); }
+    /* Labels that stay in place: on wide screens the small label stays at the top of
+       the screen while its section scrolls past, then the next section pushes it away.
+       This is plain CSS position, not animation, so it also works with motion off.
+       Only when the screen is tall enough, so it never covers content at high zoom. */
+    @media (min-height: 30rem) {
+      .about h2,
+      .work h2,
+      .cv h2 { position: sticky; top: var(--space-l); align-self: start; }
+    }
   }
 
   /* CV: the same label-left layout; inside, date on the left and role/place on the right. */

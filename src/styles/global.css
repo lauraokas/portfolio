@@ -68,3 +68,26 @@ img { max-width: 100%; height: auto; display: block; }
   transition: none !important;
   scroll-behavior: auto !important;
 }
+
+/* Scroll reveal on the home page ("drawn and typed", script in src/pages/index.astro).
+   The script adds these classes only to parts still below the screen and only with motion on,
+   then removes them once each part has appeared, so the page always ends exactly as written. */
+.rv-line { position: relative; border-top-color: transparent !important; }
+.rv-line::before {
+  content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 1px;
+  background: var(--rv-line, var(--color-border));
+  transform: scaleX(0); transform-origin: left center;
+}
+.rv-in.rv-line::before { transform: scaleX(1); transition: transform 1.4s cubic-bezier(0.45, 0, 0.2, 1) var(--rv-d, 0ms); }
+.rv-show { opacity: 0; transform: translateY(0.4rem); }
+.rv-in.rv-show {
+  opacity: 1; transform: none;
+  transition: opacity 0.8s ease calc(var(--rv-d, 0ms) + 300ms), transform 0.9s cubic-bezier(0.3, 0.7, 0.3, 1) calc(var(--rv-d, 0ms) + 300ms);
+}
+.rv-show .last::after { transform: translateX(-0.5em); }
+.rv-in.rv-show .last::after { transform: none; transition: transform 0.6s cubic-bezier(0.3, 0.7, 0.3, 1) calc(var(--rv-d, 0ms) + 600ms); }
+.rv-wipe { clip-path: inset(0 100% 0 0 round 0.4rem); }
+.rv-in.rv-wipe { clip-path: inset(0 0 0 0 round 0.4rem); transition: clip-path 1.6s cubic-bezier(0.45, 0, 0.2, 1) calc(var(--rv-d, 0ms) + 200ms); }
+/* Labels type themselves, with the same kind of caret as the hero. The script widens the label one whole letter at a time. */
+.rv-type { width: 0; overflow: hidden; white-space: nowrap; box-shadow: 2px 0 0 currentColor; animation: rv-caret 1s steps(1) infinite; }
+@keyframes rv-caret { 50% { box-shadow: 2px 0 0 transparent; } }

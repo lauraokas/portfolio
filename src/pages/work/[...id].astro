@@ -37,6 +37,130 @@ const meta = [String(year), kind, lead, ...tags].filter(Boolean); // each tag ge
   </article>
 </BaseLayout>
 
+<script>
+  // Diagrams that draw themselves: when a reader scrolls to a diagram, its arrows
+  // (thesis process and flowchart) draw in from tail to tip, and the lines of the
+  // trigger map draw from left to right, like a line chart being sketched; the bars of
+  // the thesis chart grow from zero, and the three circles of the trust Venn diagram meet.
+  // Text never moves: every label and value is visible from the start.
+  // Content first: the diagrams are complete in the HTML. This script hides the lines
+  // only just before a diagram comes into view, so if the script fails nothing is lost.
+  // Nothing happens with motion off (the Motion switch or the device setting).
+  const root = document.documentElement;
+  const NS = 'http://www.w3.org/2000/svg';
+
+  function mask(svg: SVGSVGElement, id: string) {
+    const defs = svg.querySelector('defs') ?? svg.insertBefore(document.createElementNS(NS, 'defs'), svg.firstChild);
+    const m = document.createElementNS(NS, 'mask');
+    m.id = id;
+    m.setAttribute('class', 'draw-m');
+    m.setAttribute('maskUnits', 'userSpaceOnUse');
+    m.setAttribute('maskContentUnits', 'userSpaceOnUse');
+    for (const [k, v] of Object.entries({ x: -9999, y: -9999, width: 29999, height: 29999 })) m.setAttribute(k, String(v));
+    defs.appendChild(m);
+    return m;
+  }
+
+  // Get a diagram ready (lines hidden). Returns how long its drawing takes, in ms.
+  function prepare(svg: SVGSVGElement, k: number): number {
+    let total = 0;
+    // Arrows: each one is revealed by a thick copy of its own path that "draws" along it.
+    // They start one after another from left to right, following the flow.
+    const arrows = [...svg.querySelectorAll<SVGPathElement>('path[marker-end]')];
+    const xs = arrows.map((a) => parseFloat((a.getAttribute('d') ?? '').replace(/^\s*M\s*/, '')) || 0);
+    const minX = Math.min(...xs), span = Math.max(...xs) - minX || 1;
+    arrows.forEach((a, i) => {
+      const id = `draw-${k}-${i}`;
+      const m = mask(svg, id);
+      const p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', a.getAttribute('d') ?? '');
+      p.setAttribute('pathLength', '1');
+      p.setAttribute('stroke-width', String((parseFloat(getComputedStyle(a).strokeWidth) || 4) * 5));
+      const delay = Math.round(((xs[i] - minX) / span) * 1400);
+      const dur = a.getTotalLength() > 200 ? 900 : 350; // long curves draw more slowly than short arrows
+      p.style.setProperty('--delay', `${delay}ms`);
+      p.style.setProperty('--dur', `${dur}ms`);
+      m.appendChild(p);
+      a.setAttribute('mask', `url(#${id})`);
+      total = Math.max(total, delay + dur);
+    });
+    // Trigger map: one wipe from left to right reveals all its lines together;
+    // the end markers (circle, square, diamond) appear when the lines reach them.
+    const lines = svg.querySelectorAll('.tl');
+    if (lines.length) {
+      const id = `draw-${k}-sweep`;
+      const m = mask(svg, id);
+      const r = document.createElementNS(NS, 'rect');
+      for (const [a, v] of Object.entries({ x: 240, y: 0, width: 860, height: 1000 })) r.setAttribute(a, String(v));
+      m.appendChild(r);
+      lines.forEach((l) => l.setAttribute('mask', `url(#${id})`));
+      total = Math.max(total, 1800);
+    }
+    // Bar chart: each bar grows from the zero line, one age group after another.
+    // The values printed beside the bars stay visible the whole time.
+    const bars = [...svg.querySelectorAll<SVGRectElement>('rect.br1, rect.br2')].filter(
+      (r) => r.width.baseVal.value !== r.height.baseVal.value, // the legend squares do not grow
+    );
+    bars.forEach((r, i) => {
+      r.classList.add('grow', r.height.baseVal.value > r.width.baseVal.value ? 'grow-y' : 'grow-x');
+      const delay = Math.floor(i / 2) * 110; // the two bars of an age group grow together
+      r.style.setProperty('--delay', `${delay}ms`);
+      total = Math.max(total, delay + 800);
+    });
+    // Venn diagram (trust triangulation): the three circles start a little apart and move
+    // together, so the overlap where trust forms appears as they meet. The labels stay put.
+    if (svg.closest('.venn')) {
+      const cs = [...svg.querySelectorAll<SVGCircleElement>('circle')];
+      const cx = cs.reduce((t, c) => t + c.cx.baseVal.value, 0) / cs.length;
+      const cy = cs.reduce((t, c) => t + c.cy.baseVal.value, 0) / cs.length;
+      cs.forEach((c) => {
+        c.classList.add('meet');
+        c.style.setProperty('--dx', `${(c.cx.baseVal.value - cx) * 0.3}px`);
+        c.style.setProperty('--dy', `${(c.cy.baseVal.value - cy) * 0.3}px`);
+      });
+      total = Math.max(total, 1300);
+    }
+    svg.classList.add('draw-ready');
+    return total;
+  }
+
+  if (root.dataset.motion !== 'off' && 'IntersectionObserver' in window) {
+    const svgs = [...document.querySelectorAll<SVGSVGElement>('.prose svg.dg')].filter(
+      (s) => s.querySelector('path[marker-end], .tl, rect.br1') || s.closest('.venn'),
+    );
+    const durations = new Map<Element, number>();
+    // Draw when about a third of the diagram is on screen.
+    const draw = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        const svg = e.target as SVGSVGElement;
+        draw.unobserve(svg);
+        svg.classList.add('drawn');
+        // Afterwards remove the masks, so the diagram is exactly the original again.
+        setTimeout(() => {
+          svg.querySelectorAll('[mask]').forEach((el) => el.removeAttribute('mask'));
+          svg.querySelectorAll('mask.draw-m').forEach((el) => el.remove());
+          svg.classList.remove('draw-ready', 'drawn');
+          svg.querySelectorAll('.grow, .meet').forEach((el) => el.classList.remove('grow', 'grow-x', 'grow-y', 'meet'));
+        }, (durations.get(svg) ?? 0) + 200);
+      }
+    }, { threshold: 0.35 });
+    // Get ready only the diagrams that are still below the screen when the page opens
+    // (hiding them there is never visible). Diagrams already on screen or above are left alone.
+    svgs.forEach((svg, k) => {
+      if (svg.getBoundingClientRect().top < window.innerHeight) return;
+      try {
+        durations.set(svg, prepare(svg, k));
+        draw.observe(svg);
+      } catch {
+        // if anything goes wrong, show the diagram as it is
+        svg.querySelectorAll('[mask]').forEach((el) => el.removeAttribute('mask'));
+        svg.classList.remove('draw-ready');
+      }
+    });
+  }
+</script>
+
 <style>
   .project-page { max-width: 46rem; margin-inline: auto; padding-block: var(--space-l) var(--space-xl); }
   .back { margin: 0 0 var(--space-l); }
@@ -329,4 +453,31 @@ const meta = [String(year), kind, lead, ...tags].filter(Boolean); // each tag ge
 .prose .compare + .compare { margin-top: 2.5rem; }
 .prose .compare-name { margin: 0 0 0.75rem !important; font-weight: var(--weight-strong); font-size: 1.1rem; }
 .prose .shot-label { margin: 0 0 0.5rem !important; font-size: 0.95rem; color: var(--color-text-muted); }
+
+/* Diagrams that draw themselves (see the script above). The masks hold the moving parts. */
+.prose .dg mask.draw-m path {
+  fill: none; stroke: #fff; stroke-linecap: butt;
+  stroke-dasharray: 1 1; stroke-dashoffset: 1;
+  transition: stroke-dashoffset var(--dur, 400ms) cubic-bezier(0.4, 0, 0.2, 1) var(--delay, 0ms);
+}
+.prose .dg.drawn mask.draw-m path { stroke-dashoffset: 0; }
+.prose .dg mask.draw-m rect {
+  fill: #fff; transform-box: fill-box; transform-origin: left center; transform: scaleX(0);
+  transition: transform 1.6s cubic-bezier(0.45, 0, 0.25, 1);
+}
+.prose .dg.drawn mask.draw-m rect { transform: scaleX(1); }
+.prose .dg.draw-ready .end { opacity: 0; }
+.prose .dg.drawn .end { opacity: 1; transition: opacity 0.3s ease 1.45s; }
+.prose .dg .grow { transform-box: fill-box; }
+.prose .dg .grow-y { transform-origin: center bottom; }
+.prose .dg .grow-x { transform-origin: left center; }
+.prose .dg.draw-ready .grow-y { transform: scaleY(0); }
+.prose .dg.draw-ready .grow-x { transform: scaleX(0); }
+.prose .dg.draw-ready .meet { transform: translate(var(--dx), var(--dy)); }
+.prose .dg.drawn .grow,
+.prose .dg.drawn .meet { transform: none; }
+.prose .dg.drawn .grow { transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.3, 1) var(--delay, 0ms); }
+.prose .dg.drawn .meet { transition: transform 1.1s cubic-bezier(0.45, 0, 0.25, 1); }
+/* The Venn diagram never needs sideways scrolling, so the circles may move past its edges while they meet. */
+.prose .dgwrap.venn, .prose .venn .dg { overflow: visible; }
 </style>
