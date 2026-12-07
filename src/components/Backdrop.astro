@@ -114,7 +114,7 @@
 
     let K = 1, W = 0, H = 0, still = true, queued = false, last = 0, t = 0;
     const P = { x: 0, y: 0 }, L = { x: 0, y: 0 };
-    let z = 0, inside = false, timer = 0;
+    let z = 0, inside = false;
     let s = 0; // glass strength: 1 over the home page's first screen, 0 (quiet) everywhere else
     const hero = document.querySelector<HTMLElement>('.hero');
     const overHero = () => !!hero && P.y < hero.getBoundingClientRect().bottom;
@@ -181,12 +181,8 @@
     };
     window.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && fine.matches) show(e.clientX, e.clientY); }, { passive: true });
     document.documentElement.addEventListener('pointerleave', () => { inside = false; request(); });
-    // On touch screens a tap shows the glass for a moment.
-    window.addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'mouse') return;
-      show(e.clientX, e.clientY); clearTimeout(timer);
-      timer = window.setTimeout(() => { inside = false; request(); }, 2500);
-    }, { passive: true });
+    // No glass on touch screens (owner, 7 Dec 2026: it was distracting while scrolling on a phone).
+    // Phones and tablets keep the still contour map; the glass follows a mouse or trackpad only.
 
     cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); cv.hidden = true; });
     resize();
