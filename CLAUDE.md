@@ -23,7 +23,7 @@ All colours, fonts and spacing live in `src/styles/tokens.css`. Do not hard-code
 
 ## Design decisions so far (agreed with the owner)
 
-**Owner:** Laura Okas. The name must be large and visible in the first screen. Role line is "researcher and service designer" (owner's choice, 4 Dec 2026: research first, broad enough for UX research, strategy, consultancy and product roles; tailor cover letters, not the site).
+**Owner:** Laura Okas. The name must be large and visible in the first screen. No job-title claim anywhere (owner, 7 Dec 2026): the home page title is just "Laura Okas" and its description "Portfolio of Laura Okas: case studies in user research, co-design and service design." (the earlier "researcher and service designer" line was removed).
 
 **Colour:** neutrals plus ONE accent at a time. The accent is lime (`#c8f23a`) or yellow (`#ffdc4a`), picked at random per visit by the inline script in `BaseLayout.astro` and kept for the browser session (`sessionStorage`). Without JavaScript the site uses yellow. The owner may later fix one colour or add more; both are small changes. No other accent colours (violet, cobalt, red, pink were tried and dropped).
 
